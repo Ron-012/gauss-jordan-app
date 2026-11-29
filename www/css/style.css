@@ -1,0 +1,36 @@
+/* ============================================================
+   FILE:   www/css/style.css
+   OWNER:  Track C (UI and packaging), name: ______
+   STATUS: TODO
+
+   PURPOSE
+   Mobile-first styling. Design for a phone screen first,
+   then widen for desktop.
+
+   BUILD THIS
+   1. Base: readable font size (16px minimum so phones do not zoom
+      on the textarea), comfortable line height, a max-width
+      container centered on large screens.
+   2. Textarea: full width, monospace font, enough height for
+      4 equations.
+   3. Buttons: large tap targets (about 44px tall), clear primary
+      style for Solve, secondary style for Scan.
+   4. Example chips: small rounded buttons that wrap onto new lines.
+   5. #error: visible red-toned box. Hidden when empty (:empty).
+   6. #answer: stands out from the steps (bigger text, a border or
+      background).
+   7. Step cards: one card per step with spacing between them.
+   8. Matrix table: centered numbers, a vertical divider before the
+      last (constant) column, and a distinct highlight class for
+      the pivot cell (for example .pivot with a colored background).
+      Tell the app.js owner the class name you choose.
+   9. Check at a 360px wide screen: no horizontal scrolling of the
+      page. Wide matrices may scroll inside their own container.
+
+   DONE WHEN
+   It looks good on a real phone and on a laptop.
+
+   DO NOT EDIT: any file in www/js/ except app.js (if you own it)
+   ============================================================ */
+
+/* TODO: write the styles following the instructions above */
