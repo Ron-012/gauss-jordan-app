@@ -1,0 +1,713 @@
+/* Layout and styling for the LinearSolve login screen. */
+
+/* ------------------------------------------------------------------ layout */
+.login-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(135deg, #eef5ff 0%, #e4edff 100%);
+}
+
+/* --------------------------------------------------------------- logo mark */
+.logo-mark {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #17264c 0%, #0d1833 100%);
+  box-shadow: 0 12px 26px rgba(16, 29, 60, 0.2);
+}
+
+.logo-mark--large {
+  width: 100px;
+  height: 100px;
+  border-radius: 26px;
+}
+
+.logo-mark--card {
+  width: 96px;
+  height: 96px;
+  border-radius: 26px;
+  margin: 0 auto 22px;
+}
+
+.logo-mark__frame {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 58%;
+}
+
+.logo-mark__bracket {
+  width: 9px;
+  height: 100%;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+}
+
+.logo-mark__bracket--left {
+  border-right: 0;
+  border-radius: 5px 0 0 5px;
+}
+
+.logo-mark__bracket--right {
+  border-left: 0;
+  border-radius: 0 5px 5px 0;
+}
+
+.logo-mark__matrix {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 22px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1;
+  color: #fff;
+}
+
+.logo-mark__badge {
+  position: absolute;
+  right: -8px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--color-blue);
+  color: #fff;
+}
+
+/* -------------------------------------------------------------- brand side */
+.brand-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: 52px clamp(32px, 5.5vw, 90px) 56px;
+  background: linear-gradient(155deg, #edf5ff 0%, #e1ecff 55%, #d5e3ff 100%);
+}
+
+/* Two soft waves across the bottom of the branding panel. */
+.brand-panel::before,
+.brand-panel::after {
+  content: '';
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  border-radius: 50% 50% 0 0;
+  pointer-events: none;
+}
+
+.brand-panel::before {
+  bottom: -34%;
+  height: 56%;
+  background: rgba(116, 158, 238, 0.2);
+  transform: rotate(-5deg);
+}
+
+.brand-panel::after {
+  bottom: -43%;
+  height: 54%;
+  background: linear-gradient(180deg, rgba(86, 132, 229, 0.32), rgba(63, 105, 208, 0.55));
+  transform: rotate(5deg);
+}
+
+.brand-panel__content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.decorative-glyph {
+  position: absolute;
+  z-index: 0;
+  color: rgba(70, 110, 200, 0.22);
+  font-family: var(--font-serif);
+  font-style: italic;
+  pointer-events: none;
+  user-select: none;
+}
+
+.decorative-glyph--x {
+  top: 3%;
+  left: 6%;
+  font-size: clamp(48px, 6vw, 88px);
+}
+
+.decorative-glyph--y {
+  top: 2%;
+  left: 52%;
+  font-size: clamp(42px, 5vw, 74px);
+}
+
+.decorative-glyph--sigma {
+  top: 12%;
+  right: 5%;
+  font-size: clamp(46px, 5.5vw, 80px);
+}
+
+.brand-header {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.brand-name {
+  font-size: clamp(36px, 3.7vw, 54px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  color: var(--color-navy);
+}
+
+.brand-tagline {
+  position: relative;
+  display: inline-block;
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: clamp(18px, 1.9vw, 26px);
+  font-style: italic;
+  color: var(--color-navy-soft);
+}
+
+.brand-tagline::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 2%;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--color-blue);
+  transform: rotate(-1deg);
+}
+
+.brand-intro {
+  margin-top: 46px;
+}
+
+.brand-intro__title {
+  max-width: 520px;
+  font-size: clamp(28px, 3.1vw, 45px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.13;
+  color: var(--color-navy);
+}
+
+.brand-intro__highlight {
+  position: relative;
+  white-space: nowrap;
+}
+
+.brand-intro__highlight::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  left: 0;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #6ea8ff, #3b6fe0);
+}
+
+.brand-intro__description {
+  max-width: 470px;
+  margin-top: 20px;
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 1.6;
+  color: #465470;
+}
+
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.feature-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 6px 18px rgba(51, 87, 160, 0.08);
+  font-size: clamp(14px, 1.3vw, 15.5px);
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.feature-pill__icon {
+  flex: none;
+  color: var(--color-navy);
+}
+
+/* ----------------------------------------------------- decorative sketch */
+.equation-sketch {
+  position: relative;
+  width: min(100%, 390px);
+  height: 180px;
+  margin: 26px 0 0 4px;
+}
+
+.equation-sketch__paper {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 250px;
+  padding: 18px 20px;
+  border: 1px solid #eaf0fb;
+  border-radius: 14px;
+  background: #fbfcff;
+  box-shadow: 0 18px 36px rgba(35, 66, 140, 0.16);
+  transform: rotate(-8deg);
+}
+
+.equation-sketch__brace {
+  font-family: var(--font-serif);
+  font-size: 82px;
+  line-height: 0.8;
+  color: var(--color-navy);
+}
+
+.equation-sketch__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--color-navy);
+}
+
+.equation-sketch__camera {
+  position: absolute;
+  top: 34px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 122px;
+  height: 122px;
+  color: var(--color-navy);
+}
+
+.camera-frame__corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--color-navy);
+}
+
+.camera-frame__corner--tl {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 8px 0 0 0;
+}
+
+.camera-frame__corner--tr {
+  top: 0;
+  right: 0;
+  border-left: 0;
+  border-bottom: 0;
+  border-radius: 0 8px 0 0;
+}
+
+.camera-frame__corner--bl {
+  bottom: 0;
+  left: 0;
+  border-right: 0;
+  border-top: 0;
+  border-radius: 0 0 0 8px;
+}
+
+.camera-frame__corner--br {
+  bottom: 0;
+  right: 0;
+  border-left: 0;
+  border-top: 0;
+  border-radius: 0 0 8px 0;
+}
+
+.equation-sketch__spark {
+  position: absolute;
+  width: 3px;
+  height: 26px;
+  border-radius: 3px;
+  background: var(--color-navy);
+  transform: rotate(34deg);
+}
+
+.equation-sketch__spark--one {
+  top: 2px;
+  right: 54px;
+}
+
+.equation-sketch__spark--two {
+  top: 16px;
+  right: 22px;
+  height: 18px;
+}
+
+/* --------------------------------------------------------------- form side */
+.login-page__form-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 40px clamp(24px, 4.5vw, 72px);
+  background: linear-gradient(180deg, #f7faff 0%, #eef4ff 100%);
+}
+
+.login-card {
+  width: min(100%, 520px);
+  padding: 46px clamp(26px, 3.6vw, 54px) 42px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 30px 80px rgba(24, 53, 120, 0.12), 0 4px 14px rgba(24, 53, 120, 0.05);
+  text-align: center;
+}
+
+.login-card__title {
+  font-size: clamp(28px, 2.9vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  color: var(--color-navy);
+}
+
+.login-card__subtitle {
+  margin-top: 10px;
+  font-size: clamp(15px, 1.4vw, 17px);
+  color: var(--color-muted);
+}
+
+/* ------------------------------------------------------------------- form */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 32px;
+  text-align: left;
+}
+
+.input-field {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 58px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-input);
+  background: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-field:focus-within {
+  border-color: var(--color-blue);
+  box-shadow: 0 0 0 4px rgba(48, 89, 224, 0.12);
+}
+
+.input-field__icon {
+  flex: none;
+  margin-left: 18px;
+  color: #8b9ab3;
+}
+
+.input-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 15.5px;
+  color: var(--color-navy);
+}
+
+.input-field input::placeholder {
+  color: #9aa8bf;
+}
+
+.input-field__toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: #7b8aa5;
+}
+
+.input-field__toggle:hover {
+  color: var(--color-navy);
+}
+
+.login-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 58px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: var(--radius-input);
+  background: var(--color-blue);
+  box-shadow: 0 12px 24px rgba(48, 89, 224, 0.25);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-button:hover {
+  background: var(--color-blue-dark);
+  box-shadow: 0 14px 28px rgba(48, 89, 224, 0.3);
+  transform: translateY(-1px);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #dde5f1;
+}
+
+.google-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 56px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-input);
+  background: #fff;
+  color: var(--color-navy);
+  font-size: 15.5px;
+  font-weight: 600;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.google-button:hover {
+  border-color: #b9c9e4;
+  background: #f8faff;
+}
+
+.google-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.signup-prompt {
+  margin-top: 26px;
+  font-size: 15px;
+  color: var(--color-muted);
+}
+
+.signup-prompt a {
+  color: var(--color-blue);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.signup-prompt a:hover {
+  text-decoration: underline;
+}
+
+/* -------------------------------------------------------------- responsive */
+@media (max-width: 1180px) {
+  .brand-panel {
+    padding: 44px 40px 48px;
+  }
+
+  .brand-intro {
+    margin-top: 36px;
+  }
+
+  .equation-sketch {
+    transform: scale(0.88);
+    transform-origin: left bottom;
+  }
+}
+
+/* Tablet: stack the columns and keep the branding compact. */
+@media (max-width: 960px) {
+  .login-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brand-panel {
+    padding: 40px 32px 30px;
+  }
+
+  .brand-panel__content {
+    max-width: 640px;
+  }
+
+  .decorative-glyph--x {
+    left: 3%;
+  }
+
+  .decorative-glyph--y {
+    left: 60%;
+  }
+
+  .equation-sketch {
+    display: none;
+  }
+
+  .brand-intro {
+    margin-top: 28px;
+  }
+
+  .login-page__form-side {
+    padding: 28px 24px 56px;
+  }
+}
+
+/* Mobile: smaller type, tighter spacing, form stays fully usable. */
+@media (max-width: 600px) {
+  .brand-panel {
+    padding: 32px 20px 22px;
+  }
+
+  .brand-header {
+    gap: 16px;
+  }
+
+  .logo-mark--large {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+  }
+
+  .logo-mark--large .logo-mark__frame {
+    height: 54%;
+  }
+
+  .logo-mark--large .logo-mark__matrix {
+    font-size: 16px;
+  }
+
+  .logo-mark--large .logo-mark__badge {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand-name {
+    font-size: 33px;
+  }
+
+  .brand-tagline {
+    font-size: 18px;
+  }
+
+  .brand-intro__title {
+    font-size: 27px;
+  }
+
+  .brand-intro__description {
+    margin-top: 14px;
+    font-size: 14.5px;
+  }
+
+  .decorative-glyph--sigma {
+    display: none;
+  }
+
+  .feature-list {
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .feature-pill {
+    gap: 10px;
+    padding: 9px 16px;
+    font-size: 13.5px;
+  }
+
+  .login-page__form-side {
+    padding: 20px 16px 44px;
+  }
+
+  .login-card {
+    padding: 34px 22px 30px;
+    border-radius: 24px;
+  }
+
+  .logo-mark--card {
+    width: 80px;
+    height: 80px;
+    border-radius: 22px;
+  }
+
+  .login-form {
+    margin-top: 26px;
+  }
+
+  .input-field,
+  .login-button {
+    height: 54px;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-name {
+    font-size: 29px;
+  }
+
+  .brand-tagline {
+    font-size: 16px;
+  }
+
+  .brand-intro__title {
+    font-size: 24px;
+  }
+
+  .login-card__title {
+    font-size: 26px;
+  }
+
+  .login-card__subtitle,
+  .signup-prompt {
+    font-size: 14px;
+  }
+
+  .google-button {
+    font-size: 14px;
+  }
+}
