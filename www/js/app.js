@@ -1,138 +1,399 @@
-// Connects the page to the parser, solver and scanner. The only file that touches the page.
-//   parse(text) -> { vars, M }      solve(M, vars) -> { steps, status, sol, free, M }
-//   scanImage(file) -> Promise<text>   str(fraction) -> display text
+/* ============================================================
+   FILE:   www/js/app.js
+   OWNER:  Track C (UI and packaging)
+   STATUS: DONE — redesigned presentation; all original behavior
+           (parse, solve, scan, examples, errors) is preserved.
+
+   USES (README section 5, do not change these)
+   parse(text)       -> { vars, M }                   (parser.js)
+   solve(M, vars)    -> { steps, status, sol, free, M } (solver.js)
+   scanImage(file)   -> Promise<string>               (ocr.js)
+   str(fraction)     -> display string                (fraction.js)
+   ============================================================ */
 
 document.addEventListener('DOMContentLoaded', function () {
-  var input = document.getElementById('input');
-  var solveBtn = document.getElementById('solveBtn');
-  var scanBtn = document.getElementById('scanBtn');
-  var fileInput = document.getElementById('fileInput');
-  var examples = document.getElementById('examples');
-  var errorBox = document.getElementById('error');
-  var answer = document.getElementById('answer');
-  var steps = document.getElementById('steps');
+  // ---------- 1. Find the page elements ----------
+  var input = document.getElementById('input')
+  var solveBtn = document.getElementById('solveBtn')
+  var scanBtn = document.getElementById('scanBtn')
+  var fileInput = document.getElementById('fileInput')
+  var examples = document.getElementById('examples')
+  var errorBox = document.getElementById('error')
+  var answer = document.getElementById('answer')
+  var steps = document.getElementById('steps')
+  var charCount = document.getElementById('charCount')
+  var keypad = document.querySelector('.keypad')
 
+  var missing = []
+  if (!input) missing.push('input')
+  if (!solveBtn) missing.push('solveBtn')
+  if (!scanBtn) missing.push('scanBtn')
+  if (!fileInput) missing.push('fileInput')
+  if (!examples) missing.push('examples')
+  if (!errorBox) missing.push('error')
+  if (!answer) missing.push('answer')
+  if (!steps) missing.push('steps')
+
+  if (missing.length > 0) {
+    var message = 'app.js cannot start. Missing element(s): #' + missing.join(', #')
+    console.error(message)
+    if (errorBox) errorBox.textContent = message
+    return
+  }
+
+  var MAX_LEN = 200
+  var scanLabel = scanBtn.querySelector('.scan-label')
+
+  // Four of the seven systems from README section 8. Each shows a different
+  // kind of result: a 3x3 system, a 2x2 system, no solution, and free variables.
   var EXAMPLES = [
-    { label: '3 variables', system: '2x + y - z = 8\n-3x - y + 2z = -11\n-2x + y + 2z = -3' },
-    { label: '2 variables', system: 'x + y = 3\nx - y = 1' },
-    { label: 'No solution', system: 'x + y = 2\nx + y = 5' },
-    { label: 'Infinitely many', system: 'x + 2y - z = 4\n2x + 4y - 2z = 8' },
-  ];
+    {
+      label: '3 variables',
+      system: '2x + y - z = 8\n-3x - y + 2z = -11\n-2x + y + 2z = -3',
+    },
+    {
+      label: '2 variables',
+      system: 'x + y = 3\nx - y = 1',
+    },
+    {
+      label: 'No solution',
+      system: 'x + y = 2\nx + y = 5',
+    },
+    {
+      label: 'Infinitely many',
+      system: 'x + 2y - z = 4\n2x + 4y - 2z = 8',
+    },
+  ]
 
-  var TITLES = { one: 'Unique solution', none: 'No solution', many: 'Infinitely many solutions' };
+  // ---------- 2. Small helpers ----------
+  function clearResults() {
+    errorBox.textContent = ''
+    answer.textContent = ''
+    steps.textContent = ''
+  }
 
   function showError(err) {
-    errorBox.textContent = err.message || 'Something went wrong. Please try again.';
+    errorBox.textContent = err && err.message ? err.message : 'Something went wrong. Please try again.'
   }
 
-  // Heading plus one line per answer (e.g. "x = 2").
+  function updateCharCount() {
+    if (charCount) charCount.textContent = input.value.length + ' / ' + MAX_LEN
+  }
+
+  // Bring the solution panel into view after solving. The page is a single
+  // column, so this lands the user at the top of the solution — not at the
+  // bottom of the page.
+  function revealSolution() {
+    var panel = document.querySelector('.solution-panel')
+    var inputPanel = document.querySelector('.input-panel')
+    if (!panel || !inputPanel) return
+
+    // Skip if the solution is already on screen.
+    if (panel.getBoundingClientRect().top < inputPanel.getBoundingClientRect().bottom - 1) return
+
+    var top = panel.getBoundingClientRect().top
+    if (top >= 0 && top < 80) return // already in view
+
+    var reduceMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({
+      top: Math.max(0, window.scrollY + top - 14),
+      behavior: reduceMotion ? 'auto' : 'smooth'
+    })
+  }
+
+  // Insert text at the caret (or replace the current selection). This is what
+  // keeps the calculator keypad and the textarea as one editable input.
+  function insertText(text) {
+    var start = input.selectionStart
+    var end = input.selectionEnd
+    if (start === null || end === null) start = end = input.value.length
+
+    var room = MAX_LEN - input.value.length + (end - start)
+    if (room <= 0) return
+    text = text.slice(0, room)
+
+    input.value = input.value.slice(0, start) + text + input.value.slice(end)
+    var caret = start + text.length
+    input.setSelectionRange(caret, caret)
+    input.focus()
+    updateCharCount()
+  }
+
+  function backspace() {
+    var start = input.selectionStart
+    var end = input.selectionEnd
+    if (start === null || end === null) start = end = input.value.length
+    if (start === end) {
+      if (start === 0) return
+      start = end - 1
+    }
+    input.value = input.value.slice(0, start) + input.value.slice(end)
+    input.setSelectionRange(start, start)
+    input.focus()
+    updateCharCount()
+  }
+
+  // ---------- 3. Keypad: digits, variables, operators, edit keys ----------
+  if (keypad) {
+    keypad.addEventListener('click', function (event) {
+      var button = event.target.closest('button')
+      if (!button) return
+
+      if (button.hasAttribute('data-insert')) {
+        insertText(button.getAttribute('data-insert'))
+        return
+      }
+
+      var action = button.getAttribute('data-action')
+      if (action === 'backspace') backspace()
+      else if (action === 'clear') {
+        input.value = ''
+        updateCharCount()
+        input.focus()
+      } else if (action === 'enter') solveFlow()
+    })
+  }
+
+  // ---------- 4. Final answer ----------
   function renderAnswer(result) {
-    var heading = document.createElement('h2');
-    heading.textContent = TITLES[result.status];
-    answer.appendChild(heading);
+    var bar = document.createElement('div')
+    bar.className = 'final-bar'
 
-    var list = document.createElement('ul');
-    result.sol.forEach(function (line) {
-      var item = document.createElement('li');
-      item.textContent = line;
-      list.appendChild(item);
-    });
-    answer.appendChild(list);
+    var icon = document.createElement('span')
+    icon.className = 'final-icon'
+    icon.setAttribute('aria-hidden', 'true')
+    // Static trophy markup only — no user input is ever placed in innerHTML.
+    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"></path>' +
+      '<path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3"></path>' +
+      '<path d="M12 13v4M9 21h6M10 17h4v4h-4z"></path></svg>'
+
+    var label = document.createElement('span')
+    label.className = 'final-label'
+    label.textContent = 'Final Answer:'
+
+    var value = document.createElement('span')
+    value.className = 'final-value'
+    if (Array.isArray(result.sol)) {
+      var lines = result.status === 'none' ? [result.sol.join(' ')] : result.sol
+      lines.forEach(function (line) {
+        var item = document.createElement('span')
+        item.className = 'final-var'
+        item.textContent = line
+        value.appendChild(item)
+      })
+    }
+
+    var status = document.createElement('span')
+    status.className = 'final-status'
+    status.textContent = result.status === 'one' ? 'Unique solution'
+      : result.status === 'many' ? 'Infinitely many solutions' : 'No solution'
+
+    bar.appendChild(icon)
+    bar.appendChild(label)
+    bar.appendChild(value)
+    bar.appendChild(status)
+    answer.appendChild(bar)
   }
 
-  // One matrix as a table. pivot is [row, col] (highlighted) or null.
-  function buildMatrixTable(matrix, pivot) {
-    var wrap = document.createElement('div');
-    wrap.className = 'matrix-wrap';
-    var table = document.createElement('table');
-    table.className = 'matrix';
-    var tbody = document.createElement('tbody');
+  // ---------- 5. One matrix as a table ----------
+  function buildMatrixTable(matrix, vars, pivot) {
+    var wrap = document.createElement('div')
+    wrap.className = 'matrix-wrap step-matrix'
 
-    matrix.forEach(function (row, r) {
-      var tr = document.createElement('tr');
-      row.forEach(function (fraction, c) {
-        var td = document.createElement('td');
-        td.textContent = str(fraction);
-        if (pivot && pivot[0] === r && pivot[1] === c) td.className = 'pivot';
-        tr.appendChild(td);
-      });
-      tbody.appendChild(tr);
-    });
+    var table = document.createElement('table')
+    table.className = 'matrix'
+    var tbody = document.createElement('tbody')
 
-    table.appendChild(tbody);
-    wrap.appendChild(table);
-    return wrap;
+    matrix.forEach(function (row, rowIndex) {
+      var tableRow = document.createElement('tr')
+
+      row.forEach(function (fraction, colIndex) {
+        var cell = document.createElement('td')
+        cell.textContent = str(fraction)
+
+        // step.pv is [row, column] when there is a pivot in this step.
+        if (pivot && pivot[0] === rowIndex && pivot[1] === colIndex) {
+          cell.className = 'pivot'
+        }
+        tableRow.appendChild(cell)
+      })
+
+      tbody.appendChild(tableRow)
+    })
+
+    table.appendChild(tbody)
+    wrap.appendChild(table)
+    return wrap
   }
 
-  // One card per step: what was done, why, and the matrix afterwards.
-  function renderSteps(stepList) {
-    stepList.forEach(function (step) {
-      var card = document.createElement('div');
-      card.className = 'step';
+  // ---------- 6. Step cards ----------
+  function makeStepCard(number, title, whyText, variant) {
+    var card = document.createElement('div')
+    card.className = 'step-card'
+    if (variant) card.classList.add('step-card--' + variant)
 
-      var title = document.createElement('p');
-      title.className = 'step-title';
-      title.innerHTML = step.text;   // safe: written by solver.js (only <sub> tags), never user input
-      card.appendChild(title);
+    var badge = document.createElement('span')
+    badge.className = 'step-number'
+    badge.textContent = number
 
-      var why = document.createElement('p');
-      why.className = 'step-why';
-      why.textContent = step.why;
-      card.appendChild(why);
+    var text = document.createElement('div')
+    text.className = 'step-text'
 
-      card.appendChild(buildMatrixTable(step.M, step.pv));
-      steps.appendChild(card);
-    });
+    var titleNode = document.createElement('p')
+    titleNode.className = 'step-title'
+    if (title.indexOf('<') === -1) titleNode.textContent = title
+    else titleNode.innerHTML = title // solver.js row labels only contain <sub> tags
+
+    text.appendChild(titleNode)
+
+    if (whyText) {
+      var why = document.createElement('p')
+      why.className = 'step-why'
+      why.textContent = whyText
+      text.appendChild(why)
+    }
+
+    card.appendChild(badge)
+    card.appendChild(text)
+    return { card: card, text: text }
   }
 
+  // The user's own equations, shown verbatim beside a curly brace.
+  function renderOriginalSystem(systemText, number) {
+    var built = makeStepCard(number, 'Original System of Equations')
+    var system = document.createElement('div')
+    system.className = 'system-lines'
+
+    var brace = document.createElement('span')
+    brace.className = 'system-brace'
+    brace.setAttribute('aria-hidden', 'true')
+    brace.textContent = '{'
+
+    var lines = document.createElement('div')
+    lines.className = 'system-equations'
+    systemText.split(/[\r\n;]+/).forEach(function (line) {
+      line = line.trim()
+      if (!line) return
+      var p = document.createElement('p')
+      p.textContent = line
+      lines.appendChild(p)
+    })
+
+    system.appendChild(brace)
+    system.appendChild(lines)
+    built.text.appendChild(system)
+    return built.card
+  }
+
+  function renderSteps(result, parsed, systemText) {
+    var fragment = document.createDocumentFragment()
+    var number = 1
+
+    // 1. The system exactly as the user entered it.
+    fragment.appendChild(renderOriginalSystem(systemText, number++))
+
+    // 2. The augmented matrix the solver actually receives.
+    var converted = makeStepCard(number++, 'Convert to Augmented Matrix')
+    converted.text.appendChild(buildMatrixTable(parsed.M, parsed.vars, null))
+    fragment.appendChild(converted.card)
+
+    // 3. Every elementary row operation recorded by the solver.
+    //    steps[0] is the starting matrix, already shown above.
+    result.steps.slice(1).forEach(function (step) {
+      var card = makeStepCard(number++, step.text, step.why, 'operation')
+      if (Array.isArray(step.M)) {
+        card.card.appendChild(buildMatrixTable(step.M, parsed.vars, step.pv))
+      }
+      fragment.appendChild(card.card)
+    })
+
+    // 4. The reduced row echelon form produced by the solver.
+    var rref = makeStepCard(number++, 'Reduced Row Echelon Form (RREF)', null, 'result')
+    rref.text.appendChild(buildMatrixTable(result.M, parsed.vars, null))
+    fragment.appendChild(rref.card)
+
+    // Gentle staggered entrance for the freshly generated cards.
+    Array.prototype.forEach.call(fragment.children, function (card, i) {
+      card.style.animationDelay = Math.min(i * 35, 350) + 'ms'
+    })
+
+    steps.appendChild(fragment)
+  }
+
+  // ---------- 7. Solve flow ----------
   function solveFlow() {
-    errorBox.textContent = '';
-    answer.textContent = '';
-    steps.textContent = '';
+    clearResults()
+    updateCharCount()
+
+    if (typeof parse !== 'function' || typeof solve !== 'function' || typeof str !== 'function') {
+      errorBox.textContent = 'The solver scripts did not load. Reload the page and try again.'
+      return
+    }
 
     try {
-      var parsed = parse(input.value);
-      var result = solve(parsed.M, parsed.vars);
-      renderAnswer(result);
-      renderSteps(result.steps);
+      var systemText = input.value
+      var parsed = parse(systemText)
+      var result = solve(parsed.M, parsed.vars)
+      renderAnswer(result)
+      renderSteps(result, parsed, systemText)
+      revealSolution()
     } catch (err) {
-      showError(err);
+      showError(err)
     }
   }
 
-  // Scan a photo into the textbox. It never solves, so the user can fix OCR mistakes first.
+  // ---------- 8. Scan flow ----------
   async function handleFileChosen(event) {
-    var file = event.target.files[0];
-    if (!file) return;
+    var file = event.target.files && event.target.files[0]
+    if (!file) return
 
-    errorBox.textContent = '';
-    scanBtn.disabled = true;
-    scanBtn.textContent = 'Reading image...';
+    errorBox.textContent = ''
+
+    if (typeof scanImage !== 'function') {
+      errorBox.textContent = 'Scanning is unavailable. Check your connection and reload the page.'
+      fileInput.value = ''
+      return
+    }
+
+    scanBtn.disabled = true
+    if (scanLabel) scanLabel.textContent = 'Reading image...'
 
     try {
-      input.value = await scanImage(file);
+      var text = await scanImage(file)
+      // The text stays editable; scanning never solves automatically.
+      input.value = text
+      updateCharCount()
     } catch (err) {
-      showError(err);
+      showError(err)
     } finally {
-      scanBtn.disabled = false;
-      scanBtn.textContent = 'Scan';
-      fileInput.value = '';   // lets the same photo be chosen again
+      scanBtn.disabled = false
+      if (scanLabel) scanLabel.textContent = 'Scan'
+      // Let the same photo be chosen again.
+      fileInput.value = ''
     }
   }
 
+  // ---------- 9. Wire everything up ----------
   EXAMPLES.forEach(function (example) {
-    var chip = document.createElement('button');
-    chip.type = 'button';
-    chip.textContent = example.label;
-    chip.title = example.system;
+    var chip = document.createElement('button')
+    chip.type = 'button'
+    chip.textContent = example.label
+    chip.title = example.system
     chip.addEventListener('click', function () {
-      input.value = example.system;
-      solveFlow();
-    });
-    examples.appendChild(chip);
-  });
+      input.value = example.system
+      updateCharCount()
+      solveFlow()
+    })
+    examples.appendChild(chip)
+  })
 
-  solveBtn.addEventListener('click', solveFlow);
-  scanBtn.addEventListener('click', function () { fileInput.click(); });
-  fileInput.addEventListener('change', handleFileChosen);
-});
+  input.addEventListener('input', updateCharCount)
+  solveBtn.addEventListener('click', solveFlow)
+  scanBtn.addEventListener('click', function () {
+    fileInput.click()
+  })
+  fileInput.addEventListener('change', handleFileChosen)
+  updateCharCount()
+})
