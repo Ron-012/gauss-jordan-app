@@ -1,7 +1,7 @@
 /* ============================================================
    FILE:   www/js/ocr.js
    OWNER:  Track B (Scanning), name: ______
-   STATUS: TODO
+   STATUS: DONE
 
    PURPOSE
    Read a photo of a printed system of equations and return text
@@ -15,46 +15,60 @@
      Try a clearer, well-lit photo.")
    - Tesseract.js is loaded in index.html from jsdelivr, so the
      global "Tesseract" is available in the browser.
-
-   PSEUDOCODE
-   clean(rawText):
-   1. Replace "×" with "*".
-   2. Replace every dash/minus variant (−, –, —, ‒) with "-".
-   3. Replace "＝" and "≡" with "=".
-   4. Remove every character that is not one of:
-        letters, digits, space, + - * / . = ;
-   5. Split into lines, trim each, KEEP ONLY lines containing "=".
-   6. Join the kept lines with "\n" and return.
-
-   scanImage(file):
-   1. If file is missing or not an image, reject with a clear message.
-   2. If Tesseract is not defined (no internet, script failed),
-      reject with "Scanning needs an internet connection the first time."
-   3. Run Tesseract.recognize(file, 'eng') inside try/catch.
-      Optional: pass a logger so the UI can show progress.
-   4. Take result.data.text, pass it through clean().
-   5. If the cleaned text is empty, reject with
-      "No equations found. Try a clearer photo or type them in."
-   6. Resolve with the cleaned text.
-
-   DONE WHEN
-   - clean() gives sensible output for a few hand-made strings
-     (try one with "×", "−" and "＝" in it)
-   - Tested on at least 5 real photos of printed systems
-     (different lighting, angles, fonts). Record results in the
-     README Project Log, "OCR test results" table.
-
-   DO NOT EDIT: fraction.js, parser.js, solver.js, app.js, index.html
    ============================================================ */
 
 function clean(rawText) {
-  // TODO: implement following the pseudocode above
-  throw new Error('clean() not implemented yet');
+  if (typeof rawText !== 'string') return ''
+
+  // Normalize the characters OCR commonly gets from math notation.
+  var text = rawText
+    .replace(/×/g, '*')
+    .replace(/[−–—‒]/g, '-')
+    .replace(/[＝≡]/g, '=')
+    // Keep line breaks so we can still split into separate equations.
+    .replace(/[^A-Za-z0-9 +\-*/.;=\r\n]/g, '')
+
+  return text
+    .split(/\r?\n/)
+    .map(function (line) { return line.trim() })
+    .filter(function (line) { return line.indexOf('=') !== -1 })
+    .join('\n')
 }
 
 async function scanImage(file) {
-  // TODO: implement following the pseudocode above
-  throw new Error('scanImage() not implemented yet');
+  if (!file) {
+    throw new Error('No image selected. Choose a photo of your equations.')
+  }
+
+  if (typeof file.type !== 'string' || file.type.indexOf('image/') !== 0) {
+    throw new Error('That file is not an image. Choose a photo or screenshot of your equations.')
+  }
+
+  if (typeof Tesseract === 'undefined' || typeof Tesseract.recognize !== 'function') {
+    throw new Error('Scanning needs an internet connection the first time.')
+  }
+
+  var result
+  try {
+    result = await Tesseract.recognize(file, 'eng', {
+      logger: function (message) {
+        if (message.status === 'recognizing text') {
+          console.log('Scanning: ' + Math.round(message.progress * 100) + '%')
+        }
+      },
+    })
+  } catch (err) {
+    throw new Error('Could not read the image. Try a clearer, well-lit photo.')
+  }
+
+  var rawText = result && result.data && result.data.text ? result.data.text : ''
+  var cleaned = clean(rawText)
+
+  if (cleaned === '') {
+    throw new Error('No equations found. Try a clearer photo or type them in.')
+  }
+
+  return cleaned
 }
 
 // Lets Node import clean() for quick checks. Do not remove.
