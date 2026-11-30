@@ -1,36 +1,214 @@
 /* ============================================================
    FILE:   www/css/style.css
-   OWNER:  Track C (UI and packaging), name: ______
-   STATUS: TODO
+   OWNER:  Track C (UI and packaging), name: RON
+   STATUS: IN PROGRESS 
 
    PURPOSE
    Mobile-first styling. Design for a phone screen first,
    then widen for desktop.
 
-   BUILD THIS
-   1. Base: readable font size (16px minimum so phones do not zoom
-      on the textarea), comfortable line height, a max-width
-      container centered on large screens.
-   2. Textarea: full width, monospace font, enough height for
-      4 equations.
-   3. Buttons: large tap targets (about 44px tall), clear primary
-      style for Solve, secondary style for Scan.
-   4. Example chips: small rounded buttons that wrap onto new lines.
-   5. #error: visible red-toned box. Hidden when empty (:empty).
-   6. #answer: stands out from the steps (bigger text, a border or
-      background).
-   7. Step cards: one card per step with spacing between them.
-   8. Matrix table: centered numbers, a vertical divider before the
-      last (constant) column, and a distinct highlight class for
-      the pivot cell (for example .pivot with a colored background).
-      Tell the app.js owner the class name you choose.
-   9. Check at a 360px wide screen: no horizontal scrolling of the
-      page. Wide matrices may scroll inside their own container.
+ /* >>> KEEP YOUR EXISTING HEADER COMMENT HERE (update STATUS and OWNER) <<< */
 
-   DONE WHEN
-   It looks good on a real phone and on a laptop.
+/* ---------- 1. Tokens ---------- */
+:root {
+  --ink: #16233f;
+  --ink-soft: #52607a;
+  --paper: #f4f7fb;
+  --card: #ffffff;
+  --rule: #d5dde9;
+  --grid: #e3e9f2;
+  --brand: #1e3a8a;
+  --brand-hover: #17306f;
+  --hi: #ffd84d;            /* highlighter yellow for the pivot */
+  --err-bg: #fdecea;
+  --err-line: #c0392b;
+  --err-ink: #7a1f16;
 
-   DO NOT EDIT: any file in www/js/ except app.js (if you own it)
-   ============================================================ */
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
 
-/* TODO: write the styles following the instructions above */
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: 16px;
+  font: 16px/1.5 var(--sans);   /* 16px minimum: stops iOS zoom on focus */
+  color: var(--ink);
+  background-color: var(--paper);
+  /* graph paper */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+main, .container {
+  max-width: 720px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+h1, h2, h3 { font-family: var(--serif); line-height: 1.25; margin: 0 0 .5rem; }
+h1 { font-size: 1.75rem; }
+p { margin: 0 0 .75rem; }
+
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- 3. Input ---------- */
+#input {
+  display: block;
+  width: 100%;
+  min-height: 9.5rem;            /* about 4 equations */
+  padding: 12px;
+  font: 1.0625rem/1.6 var(--mono);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+/* ---------- 4. Buttons ---------- */
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+
+#solveBtn, #scanBtn {
+  min-height: 44px;
+  padding: 0 20px;
+  font: 600 1rem var(--sans);
+  border-radius: 8px;
+  cursor: pointer;
+}
+#solveBtn {
+  flex: 1 1 10rem;
+  color: #fff;
+  background: var(--brand);
+  border: 1px solid var(--brand);
+}
+#solveBtn:hover { background: var(--brand-hover); }
+#scanBtn {
+  color: var(--brand);
+  background: var(--card);
+  border: 1px solid var(--brand);
+}
+#scanBtn:hover { background: #eaf0ff; }
+#solveBtn:disabled, #scanBtn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ---------- 5. Example chips ---------- */
+#examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+#examples button {
+  min-height: 36px;
+  padding: 0 14px;
+  font: .9375rem var(--mono);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  cursor: pointer;
+}
+#examples button:hover { border-color: var(--brand); }
+
+/* ---------- 6. Error ---------- */
+#error {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  color: var(--err-ink);
+  background: var(--err-bg);
+  border: 1px solid var(--err-line);
+  border-left-width: 5px;
+  border-radius: 8px;
+}
+#error:empty { display: none; }
+
+/* ---------- 7. Answer ---------- */
+#answer {
+  margin: 0 0 20px;
+  padding: 16px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+#answer:empty { display: none; }
+#answer h2 { font-size: 1.375rem; }
+#answer ul { margin: 0; padding: 0; list-style: none; }
+#answer li { font: 1.375rem/1.7 var(--serif); }
+#answer .status { color: var(--ink-soft); font: 600 .9375rem var(--sans); margin-bottom: .25rem; }
+
+/* ---------- 8. Step cards ---------- */
+#steps { counter-reset: step -1; }   /* step 0 = starting matrix */
+
+.step {
+  counter-increment: step;
+  margin: 0 0 12px;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  min-width: 0;
+}
+.step-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font: 600 1.0625rem var(--serif);
+  margin: 0 0 .25rem;
+}
+.step-title::before {
+  content: counter(step);
+  flex: none;
+  min-width: 1.75rem;
+  padding: 0 .4rem;
+  text-align: center;
+  font: 600 .875rem/1.75rem var(--sans);
+  color: #fff;
+  background: var(--ink);
+  border-radius: 999px;
+}
+.step-why { color: var(--ink-soft); margin: 0 0 .75rem; }
+
+/* ---------- 9. Matrix ---------- */
+.matrix-wrap {            /* wide matrices scroll here, never the page */
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.matrix {
+  margin: 0 auto;         /* centered when it fits */
+  border-collapse: collapse;
+  font: 1rem var(--mono);
+  font-variant-numeric: tabular-nums;
+  border-left: 2px solid var(--ink);    /* [ ] brackets */
+  border-right: 2px solid var(--ink);
+  border-radius: 6px;
+}
+.matrix td {
+  min-width: 2.75rem;
+  padding: 6px 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+.matrix td:last-child {                 /* divider before the constants */
+  border-left: 2px dashed var(--ink-soft);
+}
+.matrix td.pivot {
+  background: var(--hi);
+  font-weight: 700;
+  border-radius: 4px;
+}
+
+/* ---------- 10. Wider screens ---------- */
+@media (min-width: 600px) {
+  body { padding: 32px 24px; }
+  h1 { font-size: 2.125rem; }
+  #solveBtn { flex: 0 0 auto; }
+  .step { padding: 16px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
