@@ -1,15 +1,6 @@
-/* ============================================================
-   FILE:   www/css/style.css
-   OWNER:  Track C (UI and packaging), name: RON
-   STATUS: IN PROGRESS 
+/* Mobile-first: styled for a phone screen, then widened for desktop. */
 
-   PURPOSE
-   Mobile-first styling. Design for a phone screen first,
-   then widen for desktop.
-
- /* >>> KEEP YOUR EXISTING HEADER COMMENT HERE (update STATUS and OWNER) <<< */
-
-/* ---------- 1. Tokens ---------- */
+/* ---------- Colors and fonts ---------- */
 :root {
   --ink: #16233f;
   --ink-soft: #52607a;
@@ -29,14 +20,14 @@
   --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 }
 
-/* ---------- 2. Base ---------- */
+/* ---------- Page ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
   padding: 16px;
-  font: 16px/1.5 var(--sans);   /* 16px minimum: stops iOS zoom on focus */
+  font: 16px/1.5 var(--sans);   /* 16px minimum stops iOS zooming on focus */
   color: var(--ink);
   background-color: var(--paper);
   /* graph paper */
@@ -46,19 +37,15 @@ body {
   background-size: 24px 24px;
 }
 
-main, .container {
-  max-width: 720px;
-  margin: 0 auto;
-  min-width: 0;
-}
+main { max-width: 720px; margin: 0 auto; min-width: 0; }
 
-h1, h2, h3 { font-family: var(--serif); line-height: 1.25; margin: 0 0 .5rem; }
+h1, h2 { font-family: var(--serif); line-height: 1.25; margin: 0 0 .5rem; }
 h1 { font-size: 1.75rem; }
 p { margin: 0 0 .75rem; }
 
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
-/* ---------- 3. Input ---------- */
+/* ---------- Input ---------- */
 #input {
   display: block;
   width: 100%;
@@ -72,7 +59,7 @@ p { margin: 0 0 .75rem; }
   resize: vertical;
 }
 
-/* ---------- 4. Buttons ---------- */
+/* ---------- Buttons ---------- */
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 
 #solveBtn, #scanBtn {
@@ -97,7 +84,7 @@ p { margin: 0 0 .75rem; }
 #scanBtn:hover { background: #eaf0ff; }
 #solveBtn:disabled, #scanBtn:disabled { opacity: .55; cursor: not-allowed; }
 
-/* ---------- 5. Example chips ---------- */
+/* ---------- Example chips ---------- */
 #examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 #examples button {
   min-height: 36px;
@@ -111,7 +98,7 @@ p { margin: 0 0 .75rem; }
 }
 #examples button:hover { border-color: var(--brand); }
 
-/* ---------- 6. Error ---------- */
+/* ---------- Error message (hidden when empty) ---------- */
 #error {
   margin: 0 0 16px;
   padding: 12px 14px;
@@ -123,7 +110,7 @@ p { margin: 0 0 .75rem; }
 }
 #error:empty { display: none; }
 
-/* ---------- 7. Answer ---------- */
+/* ---------- Answer (hidden when empty) ---------- */
 #answer {
   margin: 0 0 20px;
   padding: 16px;
@@ -137,10 +124,9 @@ p { margin: 0 0 .75rem; }
 #answer h2 { font-size: 1.375rem; }
 #answer ul { margin: 0; padding: 0; list-style: none; }
 #answer li { font: 1.375rem/1.7 var(--serif); }
-#answer .status { color: var(--ink-soft); font: 600 .9375rem var(--sans); margin-bottom: .25rem; }
 
-/* ---------- 8. Step cards ---------- */
-#steps { counter-reset: step -1; }   /* step 0 = starting matrix */
+/* ---------- Step cards ---------- */
+#steps { counter-reset: step -1; }   /* the starting matrix is step 0 */
 
 .step {
   counter-increment: step;
@@ -158,7 +144,7 @@ p { margin: 0 0 .75rem; }
   font: 600 1.0625rem var(--serif);
   margin: 0 0 .25rem;
 }
-.step-title::before {
+.step-title::before {            /* round step number */
   content: counter(step);
   flex: none;
   min-width: 1.75rem;
@@ -171,14 +157,10 @@ p { margin: 0 0 .75rem; }
 }
 .step-why { color: var(--ink-soft); margin: 0 0 .75rem; }
 
-/* ---------- 9. Matrix ---------- */
-.matrix-wrap {            /* wide matrices scroll here, never the page */
-  max-width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
+/* ---------- Matrix ---------- */
+.matrix-wrap { max-width: 100%; overflow-x: auto; }   /* wide matrices scroll here, not the page */
 .matrix {
-  margin: 0 auto;         /* centered when it fits */
+  margin: 0 auto;
   border-collapse: collapse;
   font: 1rem var(--mono);
   font-variant-numeric: tabular-nums;
@@ -192,23 +174,13 @@ p { margin: 0 0 .75rem; }
   text-align: center;
   white-space: nowrap;
 }
-.matrix td:last-child {                 /* divider before the constants */
-  border-left: 2px dashed var(--ink-soft);
-}
-.matrix td.pivot {
-  background: var(--hi);
-  font-weight: 700;
-  border-radius: 4px;
-}
+.matrix td:last-child { border-left: 2px dashed var(--ink-soft); }   /* divider before the constants */
+.matrix td.pivot { background: var(--hi); font-weight: 700; border-radius: 4px; }
 
-/* ---------- 10. Wider screens ---------- */
+/* ---------- Wider screens ---------- */
 @media (min-width: 600px) {
   body { padding: 32px 24px; }
   h1 { font-size: 2.125rem; }
   #solveBtn { flex: 0 0 auto; }
   .step { padding: 16px 20px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; scroll-behavior: auto !important; }
 }

@@ -1,44 +1,3 @@
-<!-- ============================================================
-   FILE:   www/index.html
-   OWNER:  Track C (UI and packaging), name: RON
-   STATUS: IN PROGRESS
-
-   PURPOSE
-   The page shell only. No logic here. All behavior is in app.js.
-
-   BUILD THIS
-   1. <head>: charset, viewport meta (width=device-width,
-      initial-scale=1), title "Gauss-Jordan Solver",
-      link to css/style.css.
-   2. <body> contains, in this order:
-        - <h1> title and a one-line description
-        - <textarea id="input"> with a placeholder showing the format
-        - buttons: #solveBtn ("Solve") and #scanBtn ("Scan")
-        - <input type="file" id="fileInput" accept="image/*"
-          capture="environment" hidden>
-        - <div id="examples"> (app.js fills it with chips)
-        - <div id="error" role="alert"></div>
-        - <section id="answer"></section>
-        - <section id="steps"></section>
-   3. Scripts at the END of body, in THIS order (it matters):
-        Tesseract.js from jsdelivr
-          (https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js)
-        js/fraction.js
-        js/parser.js
-        js/solver.js
-        js/ocr.js
-        js/app.js
-
-   Keep the ids exactly as listed. app.js depends on them.
-
-   DONE WHEN
-   Opening the page with Live Server shows the textbox and buttons,
-   and the browser console has no "file not found" errors.
-
-   DO NOT EDIT: any file in www/js/ except app.js (if you own it)
-============================================================ -->
-<!-- TODO: build the page following the instructions above -->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -68,6 +27,7 @@
     <section id="steps"></section>
   </main>
 
+  <!-- Order matters: later scripts use the earlier ones. -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="js/fraction.js"></script>
   <script src="js/parser.js"></script>

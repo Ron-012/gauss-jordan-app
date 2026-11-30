@@ -1,228 +1,138 @@
-/* ============================================================
-   FILE:   www/js/app.js
-   OWNER:  Track C (UI and packaging), name: ______
-   STATUS: DONE
-
-   PURPOSE
-   Connect the page to the math and scanning code. This is the
-   ONLY file that touches the page (DOM).
-
-   USES (README section 5, do not change these)
-   parse(text)       -> { vars, M }                  (parser.js)
-   solve(M, vars)    -> { steps, status, sol, free, M } (solver.js)
-   scanImage(file)   -> Promise<string>               (ocr.js)
-   str(fraction)     -> display string                (fraction.js)
-   ============================================================ */
+// Connects the page to the parser, solver and scanner. The only file that touches the page.
+//   parse(text) -> { vars, M }      solve(M, vars) -> { steps, status, sol, free, M }
+//   scanImage(file) -> Promise<text>   str(fraction) -> display text
 
 document.addEventListener('DOMContentLoaded', function () {
-  // ---------- 1. Find the page elements ----------
-  var input = document.getElementById('input')
-  var solveBtn = document.getElementById('solveBtn')
-  var scanBtn = document.getElementById('scanBtn')
-  var fileInput = document.getElementById('fileInput')
-  var examples = document.getElementById('examples')
-  var errorBox = document.getElementById('error')
-  var answer = document.getElementById('answer')
-  var steps = document.getElementById('steps')
+  var input = document.getElementById('input');
+  var solveBtn = document.getElementById('solveBtn');
+  var scanBtn = document.getElementById('scanBtn');
+  var fileInput = document.getElementById('fileInput');
+  var examples = document.getElementById('examples');
+  var errorBox = document.getElementById('error');
+  var answer = document.getElementById('answer');
+  var steps = document.getElementById('steps');
 
-  var missing = []
-  if (!input) missing.push('input')
-  if (!solveBtn) missing.push('solveBtn')
-  if (!scanBtn) missing.push('scanBtn')
-  if (!fileInput) missing.push('fileInput')
-  if (!examples) missing.push('examples')
-  if (!errorBox) missing.push('error')
-  if (!answer) missing.push('answer')
-  if (!steps) missing.push('steps')
-
-  if (missing.length > 0) {
-    var message = 'app.js cannot start. Missing element(s): #' + missing.join(', #')
-    console.error(message)
-    if (errorBox) errorBox.textContent = message
-    return
-  }
-
-  // Four of the seven systems from README section 8. Each shows a different
-  // kind of result: a 3x3 system, a 2x2 system, no solution, and free variables.
   var EXAMPLES = [
-    {
-      label: '3 variables',
-      system: '2x + y - z = 8\n-3x - y + 2z = -11\n-2x + y + 2z = -3',
-    },
-    {
-      label: '2 variables',
-      system: 'x + y = 3\nx - y = 1',
-    },
-    {
-      label: 'No solution',
-      system: 'x + y = 2\nx + y = 5',
-    },
-    {
-      label: 'Infinitely many',
-      system: 'x + 2y - z = 4\n2x + 4y - 2z = 8',
-    },
-  ]
+    { label: '3 variables', system: '2x + y - z = 8\n-3x - y + 2z = -11\n-2x + y + 2z = -3' },
+    { label: '2 variables', system: 'x + y = 3\nx - y = 1' },
+    { label: 'No solution', system: 'x + y = 2\nx + y = 5' },
+    { label: 'Infinitely many', system: 'x + 2y - z = 4\n2x + 4y - 2z = 8' },
+  ];
 
-  // ---------- 2. Small helpers ----------
-  function clearResults() {
-    errorBox.textContent = ''
-    answer.textContent = ''
-    steps.textContent = ''
-  }
+  var TITLES = { one: 'Unique solution', none: 'No solution', many: 'Infinitely many solutions' };
 
   function showError(err) {
-    errorBox.textContent = err && err.message ? err.message : 'Something went wrong. Please try again.'
+    errorBox.textContent = err.message || 'Something went wrong. Please try again.';
   }
 
-  // ---------- 3. Answer ----------
+  // Heading plus one line per answer (e.g. "x = 2").
   function renderAnswer(result) {
-    var heading = document.createElement('h2')
+    var heading = document.createElement('h2');
+    heading.textContent = TITLES[result.status];
+    answer.appendChild(heading);
 
-    if (result.status === 'one') {
-      heading.textContent = 'Unique solution'
-    } else if (result.status === 'none') {
-      heading.textContent = 'No solution'
-    } else {
-      heading.textContent = 'Infinitely many solutions'
-    }
-    answer.appendChild(heading)
-
-    // The solver also supplies a short explanation for "no solution".
-    if (Array.isArray(result.sol) && result.sol.length > 0) {
-      var list = document.createElement('ul')
-      result.sol.forEach(function (line) {
-        var item = document.createElement('li')
-        item.textContent = line
-        list.appendChild(item)
-      })
-      answer.appendChild(list)
-    }
+    var list = document.createElement('ul');
+    result.sol.forEach(function (line) {
+      var item = document.createElement('li');
+      item.textContent = line;
+      list.appendChild(item);
+    });
+    answer.appendChild(list);
   }
 
-  // ---------- 4. One matrix as a table ----------
-  function buildMatrixTable(matrix, vars, pivot) {
-    var wrap = document.createElement('div')
-    wrap.className = 'matrix-wrap'
+  // One matrix as a table. pivot is [row, col] (highlighted) or null.
+  function buildMatrixTable(matrix, pivot) {
+    var wrap = document.createElement('div');
+    wrap.className = 'matrix-wrap';
+    var table = document.createElement('table');
+    table.className = 'matrix';
+    var tbody = document.createElement('tbody');
 
-    var table = document.createElement('table')
-    table.className = 'matrix'
-    var tbody = document.createElement('tbody')
+    matrix.forEach(function (row, r) {
+      var tr = document.createElement('tr');
+      row.forEach(function (fraction, c) {
+        var td = document.createElement('td');
+        td.textContent = str(fraction);
+        if (pivot && pivot[0] === r && pivot[1] === c) td.className = 'pivot';
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
 
-    matrix.forEach(function (row, rowIndex) {
-      var tableRow = document.createElement('tr')
-
-      row.forEach(function (fraction, colIndex) {
-        var cell = document.createElement('td')
-        cell.textContent = str(fraction)
-
-        // step.pv is [row, column] when there is a pivot in this step.
-        if (pivot && pivot[0] === rowIndex && pivot[1] === colIndex) {
-          cell.className = 'pivot'
-        }
-
-        // style.css draws the dashed divider on the last (constant) column.
-        tableRow.appendChild(cell)
-      })
-
-      tbody.appendChild(tableRow)
-    })
-
-    table.appendChild(tbody)
-    wrap.appendChild(table)
-    return wrap
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    return wrap;
   }
 
-  // ---------- 5. Steps ----------
-  function renderSteps(stepList, vars) {
+  // One card per step: what was done, why, and the matrix afterwards.
+  function renderSteps(stepList) {
     stepList.forEach(function (step) {
-      var card = document.createElement('div')
-      card.className = 'step'
+      var card = document.createElement('div');
+      card.className = 'step';
 
-      var title = document.createElement('p')
-      title.className = 'step-title'
-      // This markup comes from solver.js and only contains <sub> tags.
-      // No user input is ever put into innerHTML.
-      title.innerHTML = step.text
-      card.appendChild(title)
+      var title = document.createElement('p');
+      title.className = 'step-title';
+      title.innerHTML = step.text;   // safe: written by solver.js (only <sub> tags), never user input
+      card.appendChild(title);
 
-      var why = document.createElement('p')
-      why.className = 'step-why'
-      why.textContent = step.why
-      card.appendChild(why)
+      var why = document.createElement('p');
+      why.className = 'step-why';
+      why.textContent = step.why;
+      card.appendChild(why);
 
-      if (Array.isArray(step.M)) {
-        card.appendChild(buildMatrixTable(step.M, vars, step.pv))
-      }
-
-      steps.appendChild(card)
-    })
+      card.appendChild(buildMatrixTable(step.M, step.pv));
+      steps.appendChild(card);
+    });
   }
 
-  // ---------- 6. Solve flow ----------
   function solveFlow() {
-    clearResults()
-
-    if (typeof parse !== 'function' || typeof solve !== 'function' || typeof str !== 'function') {
-      errorBox.textContent = 'The solver scripts did not load. Reload the page and try again.'
-      return
-    }
+    errorBox.textContent = '';
+    answer.textContent = '';
+    steps.textContent = '';
 
     try {
-      var parsed = parse(input.value)
-      var result = solve(parsed.M, parsed.vars)
-      renderAnswer(result)
-      renderSteps(result.steps, parsed.vars)
+      var parsed = parse(input.value);
+      var result = solve(parsed.M, parsed.vars);
+      renderAnswer(result);
+      renderSteps(result.steps);
     } catch (err) {
-      showError(err)
+      showError(err);
     }
   }
 
-  // ---------- 7. Scan flow ----------
+  // Scan a photo into the textbox. It never solves, so the user can fix OCR mistakes first.
   async function handleFileChosen(event) {
-    var file = event.target.files && event.target.files[0]
-    if (!file) return
+    var file = event.target.files[0];
+    if (!file) return;
 
-    errorBox.textContent = ''
-
-    if (typeof scanImage !== 'function') {
-      errorBox.textContent = 'Scanning is unavailable. Check your connection and reload the page.'
-      fileInput.value = ''
-      return
-    }
-
-    scanBtn.disabled = true
-    scanBtn.textContent = 'Reading image...'
+    errorBox.textContent = '';
+    scanBtn.disabled = true;
+    scanBtn.textContent = 'Reading image...';
 
     try {
-      var text = await scanImage(file)
-      // The text stays editable; scanning never solves automatically.
-      input.value = text
+      input.value = await scanImage(file);
     } catch (err) {
-      showError(err)
+      showError(err);
     } finally {
-      scanBtn.disabled = false
-      scanBtn.textContent = 'Scan'
-      // Let the same photo be chosen again.
-      fileInput.value = ''
+      scanBtn.disabled = false;
+      scanBtn.textContent = 'Scan';
+      fileInput.value = '';   // lets the same photo be chosen again
     }
   }
 
-  // ---------- 8. Wire everything up ----------
   EXAMPLES.forEach(function (example) {
-    var chip = document.createElement('button')
-    chip.type = 'button'
-    chip.textContent = example.label
-    chip.title = example.system
+    var chip = document.createElement('button');
+    chip.type = 'button';
+    chip.textContent = example.label;
+    chip.title = example.system;
     chip.addEventListener('click', function () {
-      input.value = example.system
-      solveFlow()
-    })
-    examples.appendChild(chip)
-  })
+      input.value = example.system;
+      solveFlow();
+    });
+    examples.appendChild(chip);
+  });
 
-  solveBtn.addEventListener('click', solveFlow)
-  scanBtn.addEventListener('click', function () {
-    fileInput.click()
-  })
-  fileInput.addEventListener('change', handleFileChosen)
-})
+  solveBtn.addEventListener('click', solveFlow);
+  scanBtn.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', handleFileChosen);
+});

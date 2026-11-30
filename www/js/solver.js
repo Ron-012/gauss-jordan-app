@@ -1,45 +1,27 @@
-/* ============================================================
-   FILE:   www/js/solver.js
-   OWNER:  Track A (Math core), name: ______
-   STATUS: DONE (verified against README section 8 cases 1-7)
+// Gauss-Jordan elimination on an augmented matrix of exact fractions.
+// Every row operation is recorded as a step so the UI can show the work.
+//
+// solve(M, vars) -> {
+//   steps:  [{ text, why, M, pv: [row, col] | null }],   steps[0] is the start, with pv: null
+//   status: 'one' | 'none' | 'many',
+//   sol:    ['x = 2', 'z is free (any value)', ...],
+//   free:   names of free variables,
+//   M:      final reduced matrix
+// }
+// The matrix you pass in is never changed. Per pivot column the order is:
+// swap, scale to 1, then clear the column in ALL other rows (above and below).
 
-   PURPOSE
-   Gauss-Jordan elimination on an augmented matrix of exact
-   fractions. Records every row operation as a step so the UI
-   can show the work.
+// Browser: fraction.js functions are globals (window). Node: load the file.
+var FR = typeof module !== 'undefined' ? require('./fraction.js') : window;
 
-   CONTRACT (README section 5, do not change)
-   solve(M, vars) -> {
-     steps:  { text, why, M, pv: [row, col] | null }[],
-     status: 'one' | 'none' | 'many',
-     sol:    string[],
-     free:   string[],
-     M:      Fraction[][]
-   }
-   - steps[0] is the starting matrix with pv: null
-   - the matrix passed in is never modified (we work on a copy)
-   - per pivot column the order is: swap, scale to 1, eliminate
-     in ALL other rows (above and below)
+// ---------- helpers ----------
 
-   DEPENDS ON: fraction.js (never use floating point here)
-   DO NOT EDIT: fraction.js, parser.js, ocr.js, app.js, index.html
-   ============================================================ */
-
-// In Node we require fraction.js; in the browser its functions are globals.
-// (Using one prefixed object avoids clashing with those globals.)
-var FR = (typeof module !== 'undefined' && typeof require !== 'undefined')
-  ? require('./fraction.js')
-  : { F: F, add: add, sub: sub, mul: mul, div: div, neg: neg, abs: abs, isZ: isZ, isOne: isOne, str: str };
-
-// ---------- small helpers ----------
-
-// Deep copy of a matrix (fractions are never mutated, so copying rows is enough).
 function copyM(M) { return M.map(function (row) { return row.slice(); }); }
 
-// Row label with subscript, 0-based index in, 1-based label out: R<sub>2</sub>
+// Row label, 0-based in and 1-based out: rl(1) -> R<sub>2</sub>
 function rl(i) { return 'R<sub>' + (i + 1) + '</sub>'; }
 
-// Coefficient written in front of a row label. 1 is omitted; non-integers get brackets.
+// Multiplier written before a row label: 1 is omitted, fractions get brackets.
 function coefText(f) {
   if (FR.isOne(f)) return '';
   if (f.n === -1n && f.d === 1n) return '\u2212';
@@ -47,23 +29,17 @@ function coefText(f) {
   return f.d === 1n ? s : '(' + s + ')';
 }
 
-// Coefficient for a solution term like "1/2z" or "2y" (no brackets, 1 omitted).
-function termText(f, v) {
-  return (FR.isOne(f) ? '' : FR.str(f)) + v;
-}
-
-// Builds "4 − 2y + z" style text from a constant and a list of {coef, v} terms.
+// Builds "4 − 2y + z" from a constant and a list of { coef, v } terms.
 function expression(constant, terms) {
-  var out = '';
-  if (!FR.isZ(constant)) out = FR.str(constant);
-  for (var k = 0; k < terms.length; k++) {
-    var c = terms[k].coef, v = terms[k].v;
-    if (FR.isZ(c)) continue;
-    var negative = c.n < 0n;
-    var body = termText(FR.abs(c), v);
-    if (out === '') out = (negative ? '\u2212' : '') + body;
-    else out += (negative ? ' \u2212 ' : ' + ') + body;
-  }
+  var out = FR.isZ(constant) ? '' : FR.str(constant);
+  terms.forEach(function (t) {
+    if (FR.isZ(t.coef)) return;
+    var minus = t.coef.n < 0n;
+    var a = FR.abs(t.coef);
+    var body = (FR.isOne(a) ? '' : FR.str(a)) + t.v;
+    if (out === '') out = (minus ? '\u2212' : '') + body;
+    else out += (minus ? ' \u2212 ' : ' + ') + body;
+  });
   return out === '' ? '0' : out;
 }
 
@@ -72,9 +48,9 @@ function expression(constant, terms) {
 function solve(Minput, vars) {
   var M = copyM(Minput);
   var rows = M.length;
-  var n = vars.length;          // number of variables; constants live in column n
+  var n = vars.length;       // constants live in column n
   var steps = [];
-  var pivotCol = [];            // pivotCol[r] = column of the pivot in row r
+  var pivotRow = {};         // pivotRow[col] = row holding that column's pivot
 
   steps.push({
     text: 'Starting augmented matrix',
@@ -83,16 +59,16 @@ function solve(Minput, vars) {
     pv: null
   });
 
-  var r = 0;                    // next row that needs a pivot
+  var r = 0;                 // next row that needs a pivot
   for (var c = 0; c < n && r < rows; c++) {
-    // 1. find a nonzero entry in column c, at or below row r
+    // 1. Find a nonzero entry in column c, at or below row r.
     var p = -1;
     for (var i = r; i < rows; i++) {
       if (!FR.isZ(M[i][c])) { p = i; break; }
     }
-    if (p === -1) continue;     // no pivot here: this variable will be free
+    if (p === -1) continue;  // no pivot: this variable is free
 
-    // 2. swap into place
+    // 2. Swap it into place.
     if (p !== r) {
       var tmp = M[p]; M[p] = M[r]; M[r] = tmp;
       steps.push({
@@ -104,7 +80,7 @@ function solve(Minput, vars) {
       });
     }
 
-    // 3. scale the pivot row so the pivot is 1
+    // 3. Scale the pivot row so the pivot is 1.
     var pivot = M[r][c];
     if (!FR.isOne(pivot)) {
       var inv = FR.div(FR.F(1n), pivot);
@@ -117,7 +93,7 @@ function solve(Minput, vars) {
       });
     }
 
-    // 4. clear the rest of the column, above AND below (this is Gauss-Jordan)
+    // 4. Clear the rest of the column, above AND below (this is Gauss-Jordan).
     for (var k = 0; k < rows; k++) {
       if (k === r) continue;
       var f = M[k][c];
@@ -126,10 +102,10 @@ function solve(Minput, vars) {
         M[k][j2] = FR.sub(M[k][j2], FR.mul(f, M[r][j2]));
       }
       var positive = f.n > 0n;
-      var mult = coefText(FR.abs(f));
+      var size = FR.abs(f);
       steps.push({
-        text: rl(k) + ' \u2192 ' + rl(k) + (positive ? ' \u2212 ' : ' + ') + mult + rl(r),
-        why: (positive ? 'Subtract ' : 'Add ') + (FR.isOne(FR.abs(f)) ? '' : FR.str(FR.abs(f)) + ' times ') +
+        text: rl(k) + ' \u2192 ' + rl(k) + (positive ? ' \u2212 ' : ' + ') + coefText(size) + rl(r),
+        why: (positive ? 'Subtract ' : 'Add ') + (FR.isOne(size) ? '' : FR.str(size) + ' times ') +
              'row ' + (r + 1) + (positive ? ' from ' : ' to ') + 'row ' + (k + 1) +
              ' to make its ' + vars[c] + ' entry 0.',
         M: copyM(M),
@@ -137,56 +113,49 @@ function solve(Minput, vars) {
       });
     }
 
-    pivotCol[r] = c;
+    pivotRow[c] = r;
     r++;
   }
 
   // ---------- read the result ----------
 
-  // Contradiction: a row with all-zero coefficients but a nonzero constant.
+  // No solution: a row of all-zero coefficients with a nonzero constant (0 = something).
   for (var a = 0; a < rows; a++) {
-    var allZero = true;
-    for (var b = 0; b < n; b++) { if (!FR.isZ(M[a][b])) { allZero = false; break; } }
-    if (allZero && !FR.isZ(M[a][n])) {
+    if (M[a].slice(0, n).every(FR.isZ) && !FR.isZ(M[a][n])) {
       return {
         steps: steps,
         status: 'none',
         sol: ['No solution: row ' + (a + 1) + ' reads 0 = ' + FR.str(M[a][n]) + ', which is impossible.'],
         free: [],
-        M: copyM(M)
+        M: M
       };
     }
   }
 
-  var isPivot = {};
-  for (var q = 0; q < pivotCol.length; q++) isPivot[pivotCol[q]] = q;
-
-  var free = [];
-  for (var v = 0; v < n; v++) { if (!(v in isPivot)) free.push(vars[v]); }
-
-  var sol = [];
+  var freeCols = [];
   for (var col = 0; col < n; col++) {
-    if (!(col in isPivot)) {
+    if (!(col in pivotRow)) freeCols.push(col);
+  }
+
+  // Each pivot variable = constant minus (its entry in each free column) times that free variable.
+  var sol = [];
+  for (col = 0; col < n; col++) {
+    if (!(col in pivotRow)) {
       sol.push(vars[col] + ' is free (any value)');
       continue;
     }
-    var row = isPivot[col];
-    var terms = [];
-    for (var fc = 0; fc < n; fc++) {
-      if (fc in isPivot) continue;
-      terms.push({ coef: FR.neg(M[row][fc]), v: vars[fc] });
-    }
+    var row = pivotRow[col];
+    var terms = freeCols.map(function (fc) { return { coef: FR.neg(M[row][fc]), v: vars[fc] }; });
     sol.push(vars[col] + ' = ' + expression(M[row][n], terms));
   }
 
   return {
     steps: steps,
-    status: free.length === 0 ? 'one' : 'many',
+    status: freeCols.length === 0 ? 'one' : 'many',
     sol: sol,
-    free: free,
-    M: copyM(M)
+    free: freeCols.map(function (fc) { return vars[fc]; }),
+    M: M
   };
 }
 
-// Lets the Node tests import this file. Do not remove.
-if (typeof module !== 'undefined') module.exports = { solve };
+if (typeof module !== 'undefined') module.exports = { solve };  // for the Node tests
