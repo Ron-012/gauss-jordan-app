@@ -44,41 +44,120 @@ body {
   padding: 18px;
   font: 16px/1.5 var(--sans);
   color: var(--ink);
-  background: linear-gradient(160deg, #f7fbff 0%, #eaf3ff 45%, #dfeaff 100%);
+  /* Soft white / light-blue academic palette. */
+  background:
+    radial-gradient(1100px 620px at 8% -8%, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, 0) 60%),
+    radial-gradient(980px 640px at 100% 4%, rgba(188, 215, 255, .45) 0%, rgba(188, 215, 255, 0) 58%),
+    linear-gradient(160deg, #fbfdff 0%, #f0f6ff 48%, #e3edff 100%);
   background-attachment: fixed;
   overflow-x: hidden;
 }
 
-/* Soft decorative waves in the page background. */
-body::before,
-body::after {
-  content: "";
+/* ---------- 2b. Mathematical backdrop ----------
+   A single fixed, non-interactive layer. Everything here is faint by design:
+   it reads as paper texture / marginal notes, never as foreground content. */
+.math-backdrop {
   position: fixed;
-  left: -12%;
-  width: 130%;
-  z-index: -1;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
-body::before {
-  bottom: -240px;
-  height: 460px;
-  background: rgba(150, 190, 255, .34);
-  border-radius: 50% 50% 0 0;
-  transform: rotate(-4deg);
+
+/* Coordinate-plane grid, faded toward the edges. */
+.math-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(29, 78, 216, .055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 78, 216, .055) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 42%, #000 28%, transparent 92%);
+  mask-image: radial-gradient(ellipse at 50% 42%, #000 28%, transparent 92%);
 }
-body::after {
-  bottom: -300px;
-  height: 420px;
-  background: rgba(110, 160, 245, .22);
-  border-radius: 50% 50% 0 0;
-  transform: rotate(5deg);
+
+/* Gentle corner glows — a softer refinement of the previous bottom waves. */
+.math-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(620px 320px at 0% 108%, rgba(147, 189, 255, .28), transparent 70%),
+    radial-gradient(760px 340px at 102% 106%, rgba(110, 163, 245, .22), transparent 72%);
 }
+
+/* Faint floating expressions / row-operation notes in the margins. */
+.math-glyph {
+  position: absolute;
+  font: italic 400 1.35rem/1 var(--math);
+  letter-spacing: .02em;
+  color: var(--blue-700);
+  opacity: .085;
+  white-space: nowrap;
+  animation: glyphDrift 22s ease-in-out infinite alternate;
+}
+.math-glyph sub { font-size: .68em; }
+.math-glyph--1 { top: 11%; left: 3%; font-size: 1.75rem; animation-delay: -3s; }
+.math-glyph--2 { top: 22%; right: 2.5%; font-size: 1.15rem; animation-delay: -9s; }
+.math-glyph--3 { top: 55%; left: 1.5%; font-size: 1.3rem; animation-delay: -15s; }
+.math-glyph--4 { top: 71%; right: 3%; font-size: 1.55rem; animation-delay: -6s; }
+.math-glyph--5 { bottom: 5%; left: 24%; font-size: 1.05rem; animation-delay: -12s; }
+.math-glyph--6 { bottom: 10%; right: 20%; font-size: 1.2rem; animation-delay: -18s; }
+
+@keyframes glyphDrift {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(10px, -16px, 0); }
+}
+
+/* Augmented-matrix brackets in the margins. */
+.matrix-deco {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(3, 1.5em) 1.7em;
+  gap: 6px 8px;
+  padding: 9px 0;
+  font: italic 1.05rem/1 var(--math);
+  color: var(--blue-700);
+  opacity: .07;
+}
+.matrix-deco::before,
+.matrix-deco::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: .34em;
+  border: 2px solid currentColor;
+}
+.matrix-deco::before { left: -.5em; border-right: 0; border-radius: 5px 0 0 5px; }
+.matrix-deco::after { right: -.5em; border-left: 0; border-radius: 0 5px 5px 0; }
+.matrix-deco span:nth-child(4) { border-left: 2px solid currentColor; padding-left: .4em; }
+.matrix-deco--a { top: 14%; right: 6%; transform: rotate(-6deg); }
+.matrix-deco--b { bottom: 14%; left: 4%; transform: rotate(5deg); }
+
+/* Thin plotted-line / row-operation hint. */
+.math-lines {
+  position: absolute;
+  top: 32%;
+  right: -3%;
+  width: min(38vw, 480px);
+  height: auto;
+  color: var(--blue-700);
+  opacity: .065;
+  transform: rotate(-8deg);
+}
+.math-lines path { fill: none; stroke: currentColor; stroke-width: 1.5; }
 
 h1, h2, h3, p { margin: 0; }
 
 :focus-visible { outline: 3px solid var(--blue-500); outline-offset: 2px; }
 
 .page-shell {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
@@ -96,7 +175,7 @@ h1, h2, h3, p { margin: 0; }
   background: linear-gradient(115deg, var(--blue-950) 0%, var(--blue-800) 48%, var(--blue-600) 100%);
   border: 1px solid rgba(255, 255, 255, .25);
   border-radius: 26px;
-  box-shadow: 0 12px 28px rgba(12, 45, 130, .24);
+  box-shadow: 0 12px 28px rgba(12, 45, 130, .24), inset 0 1px 0 rgba(255, 255, 255, .28);
 }
 
 .brand { display: flex; align-items: center; gap: 18px; min-width: 0; }
@@ -159,7 +238,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 22px;
-  box-shadow: 0 10px 30px rgba(18, 59, 181, .09);
+  box-shadow: 0 2px 6px rgba(18, 59, 181, .05), 0 14px 34px rgba(18, 59, 181, .09);
 }
 
 .panel-header {
@@ -554,6 +633,9 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 620px) {
   body { padding: 10px; }
+  /* Thin out the marginal decorations on narrow screens. */
+  .math-glyph--3, .math-glyph--5, .matrix-deco--b { display: none; }
+  .math-lines { right: -14%; width: 70vw; opacity: .04; }
   .app-header { padding: 16px 18px; border-radius: 20px; gap: 14px; }
   .brand-icon { width: 48px; height: 48px; border-radius: 13px; }
   .brand-icon svg { width: 28px; height: 28px; }

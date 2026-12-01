@@ -7,8 +7,88 @@
   <meta name="description" content="Solve systems of linear equations step by step with Gauss-Jordan elimination.">
   <title>Linear Equations Solver — LinearSolve</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/intro.css">
+  <noscript><style>.intro { display: none !important; }</style></noscript>
 </head>
 <body>
+  <!-- One-time opening animation. Purely visual and removed after the reveal;
+       the real application below is never rebuilt or reloaded. -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro-grid"></div>
+
+    <div class="intro-notes">
+      <span class="intro-note intro-note--1">Ax = b</span>
+      <span class="intro-note intro-note--2">R₂ &rarr; R₂ &minus; 2R₁</span>
+      <span class="intro-note intro-note--3">[ A | b ]</span>
+      <span class="intro-note intro-note--4">x, y, z</span>
+    </div>
+
+    <div class="intro-content">
+      <div class="intro-operation">
+        <span class="intro-operation-text">R₁ &rarr; &frac12;R₁ &nbsp;/&nbsp; R₂ &rarr; R₂ &minus; R₁</span>
+        <svg class="intro-operation-arrow" viewBox="0 0 180 14" aria-hidden="true">
+          <path d="M2 7 H170 M162 2 L170 7 L162 12"></path>
+        </svg>
+      </div>
+
+      <div class="intro-matrix-stage">
+        <div class="intro-matrix intro-matrix--before">
+          <span>2</span><span>1</span><span>8</span>
+          <span>1</span><span>&minus;1</span><span>1</span>
+        </div>
+        <div class="intro-matrix intro-matrix--after">
+          <span class="intro-pivot">1</span><span>0</span><span>3</span>
+          <span>0</span><span class="intro-pivot">1</span><span>2</span>
+        </div>
+      </div>
+
+      <div class="intro-brand">
+        <span class="intro-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="3"></rect>
+            <rect x="7.5" y="5.5" width="9" height="3.5" rx="1"></rect>
+            <circle cx="8" cy="13" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="12" cy="13" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="16" cy="13" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="8" cy="17.5" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="12" cy="17.5" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="16" cy="17.5" r="1.05" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </span>
+        <p class="intro-title">Linear Equations Solver</p>
+        <p class="intro-tagline">Transform &bull; Eliminate &bull; Solve</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decorative mathematical backdrop. Purely visual: hidden from assistive tech
+       and unable to receive pointer events, so it never affects the calculator. -->
+  <div class="math-backdrop" aria-hidden="true">
+    <span class="math-glyph math-glyph--1">Ax = b</span>
+    <span class="math-glyph math-glyph--2">R₂ &rarr; R₂ &minus; 2R₁</span>
+    <span class="math-glyph math-glyph--3">[ A | b ]</span>
+    <span class="math-glyph math-glyph--4">x + y + z</span>
+    <span class="math-glyph math-glyph--5">&Sigma; a<sub>ij</sub>x<sub>j</sub> = b<sub>i</sub></span>
+    <span class="math-glyph math-glyph--6">&rarr; rref(A)</span>
+
+    <div class="matrix-deco matrix-deco--a">
+      <span>1</span><span>2</span><span>&minus;1</span><span>8</span>
+      <span>0</span><span>1</span><span>3</span><span>5</span>
+    </div>
+    <div class="matrix-deco matrix-deco--b">
+      <span>1</span><span>0</span><span>2</span><span>7</span>
+      <span>0</span><span>1</span><span>&minus;3</span><span>1</span>
+    </div>
+
+    <svg class="math-lines" viewBox="0 0 520 220" aria-hidden="true">
+      <path d="M10 190 H510"></path>
+      <path d="M40 210 V10"></path>
+      <path d="M70 175 L470 45"></path>
+      <path d="M150 150 H350" stroke-dasharray="6 7"></path>
+      <path d="m340 143 10 7 -10 7"></path>
+    </svg>
+  </div>
+
   <div class="page-shell">
     <!-- Full-width branded header -->
     <header class="app-header">
@@ -142,5 +222,6 @@
   <script src="js/solver.js"></script>
   <script src="js/ocr.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/intro.js"></script>
 </body>
 </html>

@@ -1,0 +1,245 @@
+/* ============================================================
+   FILE:   www/css/intro.css
+   Purpose: One-time opening animation for LinearSolve.
+
+   Presentation only. It adds a single overlay on top of the
+   existing application and a short reveal transition for the
+   existing .page-shell. No calculator selector is redefined.
+   Total sequence: ~4.1s reveal + ~0.55s dissolve.
+   ============================================================ */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none; /* never blocks the calculator underneath */
+  background:
+    radial-gradient(900px 540px at 50% 28%, rgba(255, 255, 255, .98) 0%, rgba(255, 255, 255, 0) 66%),
+    linear-gradient(160deg, #ffffff 0%, #f3f8ff 52%, #e4efff 100%);
+  opacity: 1;
+  transition: opacity .55s ease;
+}
+.intro--leaving { opacity: 0; }
+.intro--gone { display: none !important; }
+
+/* 1. Background reveal — a faint coordinate grid. */
+.intro-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(29, 78, 216, .06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 78, 216, .06) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 26%, transparent 90%);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 26%, transparent 90%);
+  opacity: 0;
+  animation: introGridIn 1s ease .14s forwards;
+}
+
+/* Faint mathematical marginalia drifting into view. */
+.intro-notes { position: absolute; inset: 0; }
+.intro-note {
+  position: absolute;
+  font: italic 400 clamp(1rem, 2.3vw, 1.5rem)/1 var(--math);
+  letter-spacing: .03em;
+  color: var(--blue-700);
+  white-space: nowrap;
+  opacity: 0;
+  animation: introNoteIn .8s ease forwards;
+}
+.intro-note--1 { top: 14%; left: 8%; animation-delay: .35s; }
+.intro-note--2 { top: 24%; right: 7%; animation-delay: .52s; }
+.intro-note--3 { bottom: 23%; left: 9%; animation-delay: .69s; }
+.intro-note--4 { bottom: 15%; right: 11%; animation-delay: .86s; }
+
+/* Centred stage: row-operation cue, augmented matrix, branding. */
+.intro-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(22px, 5vh, 44px);
+  padding: 24px;
+}
+
+/* 2a. Restrained row-operation arrow. */
+.intro-operation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font: italic 500 clamp(.82rem, 2vw, 1.05rem)/1.3 var(--math);
+  letter-spacing: .01em;
+  color: var(--blue-700);
+  opacity: 0;
+  animation: introRiseIn .6s ease 2s forwards;
+}
+.intro-operation-arrow {
+  width: 180px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .62;
+}
+
+/* 2b. Two stacked matrices cross-fade: original -> RREF. */
+.intro-matrix-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 112px;
+}
+.intro-matrix {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(3, clamp(2.3rem, 8vw, 3rem));
+  gap: 8px 12px;
+  padding: 10px 0;
+  font: 400 clamp(1.4rem, 4.6vw, 2.05rem)/1 var(--math);
+  font-variant-numeric: tabular-nums;
+  color: var(--blue-950);
+}
+.intro-matrix::before,
+.intro-matrix::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: .34em;
+  border: 2px solid var(--blue-800);
+  opacity: .75;
+}
+.intro-matrix::before { left: -.55em; border-right: 0; border-radius: 5px 0 0 5px; }
+.intro-matrix::after { right: -.55em; border-left: 0; border-radius: 0 5px 5px 0; }
+.intro-matrix span {
+  display: grid;
+  place-items: center;
+  min-width: 2.3rem;
+  padding: 3px 2px;
+  opacity: 0;
+}
+.intro-matrix--before {
+  animation: introFadeAway .55s ease 2.32s forwards;
+}
+.intro-matrix--before span {
+  animation: introCellIn .5s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+.intro-matrix--before span:nth-child(1) { animation-delay: 1.03s; }
+.intro-matrix--before span:nth-child(2) { animation-delay: 1.12s; }
+.intro-matrix--before span:nth-child(3) { animation-delay: 1.22s; }
+.intro-matrix--before span:nth-child(4) { animation-delay: 1.31s; }
+.intro-matrix--before span:nth-child(5) { animation-delay: 1.41s; }
+.intro-matrix--before span:nth-child(6) { animation-delay: 1.51s; }
+
+.intro-matrix--after {
+  opacity: 0;
+  animation: introMatrixShow .45s ease 2.42s forwards;
+}
+.intro-matrix--after span {
+  animation: introCellIn .5s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+.intro-matrix--after span:nth-child(1) { animation-delay: 2.53s; }
+.intro-matrix--after span:nth-child(2) { animation-delay: 2.63s; }
+.intro-matrix--after span:nth-child(3) { animation-delay: 2.73s; }
+.intro-matrix--after span:nth-child(4) { animation-delay: 2.83s; }
+.intro-matrix--after span:nth-child(5) { animation-delay: 2.93s; }
+.intro-matrix--after span:nth-child(6) { animation-delay: 3.03s; }
+.intro-matrix--after .intro-pivot {
+  background: rgba(37, 99, 235, .12);
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, .22);
+  border-radius: 6px;
+  color: var(--blue-800);
+  font-weight: 700;
+}
+
+/* 3. Branding reveal — the existing icon, title and subtitle. */
+.intro-brand { display: flex; flex-direction: column; align-items: center; }
+.intro-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 12vw, 64px);
+  height: clamp(52px, 12vw, 64px);
+  color: var(--blue-800);
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 10px 26px rgba(18, 59, 181, .18);
+  opacity: 0;
+  transform: scale(.82);
+  animation: introBrandIn .66s cubic-bezier(.2, .8, .2, 1) 2.86s forwards;
+}
+.intro-icon svg { width: 62%; height: 62%; }
+.intro-title {
+  margin-top: 14px;
+  font: 800 clamp(1.55rem, 5.4vw, 2.35rem)/1.15 var(--sans);
+  letter-spacing: -.02em;
+  color: var(--blue-950);
+  opacity: 0;
+  animation: introRiseIn .66s cubic-bezier(.2, .8, .2, 1) 3.07s forwards;
+}
+.intro-tagline {
+  margin-top: 5px;
+  font: italic 500 clamp(.92rem, 2.6vw, 1.15rem)/1.3 var(--sans);
+  color: var(--blue-700);
+  opacity: 0;
+  animation: introRiseIn .6s ease 3.29s forwards;
+}
+
+/* 4. Application transition — the real page eases into place. */
+.page-shell {
+  transition: opacity .66s ease, transform .66s cubic-bezier(.2, .8, .2, 1);
+}
+body.intro-active .page-shell {
+  opacity: 0;
+  transform: translateY(14px) scale(.99);
+}
+
+/* ---------- keyframes ---------- */
+@keyframes introGridIn { to { opacity: 1; } }
+@keyframes introNoteIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: .14; transform: translateY(0); }
+}
+@keyframes introRiseIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes introBrandIn {
+  from { opacity: 0; transform: scale(.82) translateY(12px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes introCellIn {
+  from { opacity: 0; transform: translateY(10px) scale(.94); filter: blur(2px); }
+  to   { opacity: 1; transform: translateY(0) scale(1); filter: none; }
+}
+@keyframes introFadeAway {
+  from { opacity: 1; }
+  to   { opacity: 0; transform: translateY(-8px) scale(.98); }
+}
+@keyframes introMatrixShow { to { opacity: 1; } }
+
+/* ---------- responsive ---------- */
+@media (max-width: 620px) {
+  .intro-content { gap: 20px; padding: 16px; }
+  .intro-operation-arrow { width: 140px; }
+  .intro-note--2, .intro-note--4 { display: none; }
+  .intro-matrix { gap: 6px 9px; }
+  .intro-matrix-stage { min-height: 96px; }
+}
+@media (max-height: 560px) {
+  .intro-content { gap: 14px; }
+  .intro-matrix-stage { min-height: 88px; }
+  .intro-note--3, .intro-note--4 { display: none; }
+}
+
+/* ---------- accessibility: no motion, no waiting ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none !important; }
+  body.intro-active .page-shell { opacity: 1; transform: none; }
+}
