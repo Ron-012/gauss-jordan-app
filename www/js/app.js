@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
         input.value = ''
         updateCharCount()
         input.focus()
-      } else if (action === 'enter') solveFlow()
+      } else if (action === 'enter') insertText('\n')
     })
   }
 
