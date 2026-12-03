@@ -41,6 +41,12 @@ document.addEventListener('DOMContentLoaded', function () {
     return
   }
 
+  // The textarea is readonly by default (see index.html) so the native mobile
+  // keyboard never pops up. On non-touch (desktop) browsers we re-enable typing.
+  if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) {
+    input.removeAttribute('readonly')
+  }
+
   var MAX_LEN = 200
   var scanLabel = scanBtn.querySelector('.scan-label')
 
