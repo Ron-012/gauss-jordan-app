@@ -261,24 +261,6 @@ h1, h2, h3, p { margin: 0; }
 
 .panel-body { padding: 20px; }
 
-/* Scan button lives in the input panel header. */
-.scan-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  font: 600 .85rem var(--sans);
-  color: #fff;
-  background: rgba(255, 255, 255, .14);
-  border: 1px solid rgba(255, 255, 255, .42);
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background .18s ease, transform .18s ease;
-}
-.scan-button svg { width: 16px; height: 16px; }
-.scan-button:hover { background: rgba(255, 255, 255, .25); transform: translateY(-1px); }
-.scan-button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
-
 /* ---------- 5. Equation input ---------- */
 .input-wrap {
   position: relative;

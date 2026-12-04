@@ -7,7 +7,6 @@
    USES (README section 5, do not change these)
    parse(text)       -> { vars, M }                   (parser.js)
    solve(M, vars)    -> { steps, status, sol, free, M } (solver.js)
-   scanImage(file)   -> Promise<string>               (ocr.js)
    str(fraction)     -> display string                (fraction.js)
    ============================================================ */
 
@@ -15,8 +14,6 @@ document.addEventListener('DOMContentLoaded', function () {
   // ---------- 1. Find the page elements ----------
   var input = document.getElementById('input')
   var solveBtn = document.getElementById('solveBtn')
-  var scanBtn = document.getElementById('scanBtn')
-  var fileInput = document.getElementById('fileInput')
   var examples = document.getElementById('examples')
   var errorBox = document.getElementById('error')
   var answer = document.getElementById('answer')
@@ -27,8 +24,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var missing = []
   if (!input) missing.push('input')
   if (!solveBtn) missing.push('solveBtn')
-  if (!scanBtn) missing.push('scanBtn')
-  if (!fileInput) missing.push('fileInput')
   if (!examples) missing.push('examples')
   if (!errorBox) missing.push('error')
   if (!answer) missing.push('answer')
@@ -48,7 +43,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   var MAX_LEN = 200
-  var scanLabel = scanBtn.querySelector('.scan-label')
 
   // Four of the seven systems from README section 8. Each shows a different
   // kind of result: a 3x3 system, a 2x2 system, no solution, and free variables.
@@ -350,38 +344,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // ---------- 8. Scan flow ----------
-  async function handleFileChosen(event) {
-    var file = event.target.files && event.target.files[0]
-    if (!file) return
-
-    errorBox.textContent = ''
-
-    if (typeof scanImage !== 'function') {
-      errorBox.textContent = 'Scanning is unavailable. Check your connection and reload the page.'
-      fileInput.value = ''
-      return
-    }
-
-    scanBtn.disabled = true
-    if (scanLabel) scanLabel.textContent = 'Reading image...'
-
-    try {
-      var text = await scanImage(file)
-      // The text stays editable; scanning never solves automatically.
-      input.value = text
-      updateCharCount()
-    } catch (err) {
-      showError(err)
-    } finally {
-      scanBtn.disabled = false
-      if (scanLabel) scanLabel.textContent = 'Scan'
-      // Let the same photo be chosen again.
-      fileInput.value = ''
-    }
-  }
-
-  // ---------- 9. Wire everything up ----------
+  // ---------- 8. Wire everything up ----------
   EXAMPLES.forEach(function (example) {
     var chip = document.createElement('button')
     chip.type = 'button'
@@ -397,9 +360,5 @@ document.addEventListener('DOMContentLoaded', function () {
 
   input.addEventListener('input', updateCharCount)
   solveBtn.addEventListener('click', solveFlow)
-  scanBtn.addEventListener('click', function () {
-    fileInput.click()
-  })
-  fileInput.addEventListener('change', handleFileChosen)
   updateCharCount()
 })
