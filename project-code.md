@@ -98,194 +98,926 @@ console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed === 0 ? 0 : 1);
 ```
 
+## www/css/intro.css
+```css
+/* ============================================================
+   FILE:   www/css/intro.css
+   Purpose: One-time opening animation for LinearSolve.
+
+   Presentation only. It adds a single overlay on top of the
+   existing application and a short reveal transition for the
+   existing .page-shell. No calculator selector is redefined.
+   Total sequence: ~4.1s reveal + ~0.55s dissolve.
+   ============================================================ */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none; /* never blocks the calculator underneath */
+  background:
+    radial-gradient(900px 540px at 50% 28%, rgba(255, 255, 255, .98) 0%, rgba(255, 255, 255, 0) 66%),
+    linear-gradient(160deg, #ffffff 0%, #f3f8ff 52%, #e4efff 100%);
+  opacity: 1;
+  transition: opacity .55s ease;
+}
+.intro--leaving { opacity: 0; }
+.intro--gone { display: none !important; }
+
+/* 1. Background reveal — a faint coordinate grid. */
+.intro-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(29, 78, 216, .06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 78, 216, .06) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 26%, transparent 90%);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 26%, transparent 90%);
+  opacity: 0;
+  animation: introGridIn 1s ease .14s forwards;
+}
+
+/* Faint mathematical marginalia drifting into view. */
+.intro-notes { position: absolute; inset: 0; }
+.intro-note {
+  position: absolute;
+  font: italic 400 clamp(1rem, 2.3vw, 1.5rem)/1 var(--math);
+  letter-spacing: .03em;
+  color: var(--blue-700);
+  white-space: nowrap;
+  opacity: 0;
+  animation: introNoteIn .8s ease forwards;
+}
+.intro-note--1 { top: 14%; left: 8%; animation-delay: .35s; }
+.intro-note--2 { top: 24%; right: 7%; animation-delay: .52s; }
+.intro-note--3 { bottom: 23%; left: 9%; animation-delay: .69s; }
+.intro-note--4 { bottom: 15%; right: 11%; animation-delay: .86s; }
+
+/* Centred stage: row-operation cue, augmented matrix, branding. */
+.intro-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(22px, 5vh, 44px);
+  padding: 24px;
+}
+
+/* 2a. Restrained row-operation arrow. */
+.intro-operation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font: italic 500 clamp(.82rem, 2vw, 1.05rem)/1.3 var(--math);
+  letter-spacing: .01em;
+  color: var(--blue-700);
+  opacity: 0;
+  animation: introRiseIn .6s ease 2s forwards;
+}
+.intro-operation-arrow {
+  width: 180px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .62;
+}
+
+/* 2b. Two stacked matrices cross-fade: original -> RREF. */
+.intro-matrix-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 112px;
+}
+.intro-matrix {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(3, clamp(2.3rem, 8vw, 3rem));
+  gap: 8px 12px;
+  padding: 10px 0;
+  font: 400 clamp(1.4rem, 4.6vw, 2.05rem)/1 var(--math);
+  font-variant-numeric: tabular-nums;
+  color: var(--blue-950);
+}
+.intro-matrix::before,
+.intro-matrix::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: .34em;
+  border: 2px solid var(--blue-800);
+  opacity: .75;
+}
+.intro-matrix::before { left: -.55em; border-right: 0; border-radius: 5px 0 0 5px; }
+.intro-matrix::after { right: -.55em; border-left: 0; border-radius: 0 5px 5px 0; }
+.intro-matrix span {
+  display: grid;
+  place-items: center;
+  min-width: 2.3rem;
+  padding: 3px 2px;
+  opacity: 0;
+}
+.intro-matrix--before {
+  animation: introFadeAway .55s ease 2.32s forwards;
+}
+.intro-matrix--before span {
+  animation: introCellIn .5s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+.intro-matrix--before span:nth-child(1) { animation-delay: 1.03s; }
+.intro-matrix--before span:nth-child(2) { animation-delay: 1.12s; }
+.intro-matrix--before span:nth-child(3) { animation-delay: 1.22s; }
+.intro-matrix--before span:nth-child(4) { animation-delay: 1.31s; }
+.intro-matrix--before span:nth-child(5) { animation-delay: 1.41s; }
+.intro-matrix--before span:nth-child(6) { animation-delay: 1.51s; }
+
+.intro-matrix--after {
+  opacity: 0;
+  animation: introMatrixShow .45s ease 2.42s forwards;
+}
+.intro-matrix--after span {
+  animation: introCellIn .5s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+.intro-matrix--after span:nth-child(1) { animation-delay: 2.53s; }
+.intro-matrix--after span:nth-child(2) { animation-delay: 2.63s; }
+.intro-matrix--after span:nth-child(3) { animation-delay: 2.73s; }
+.intro-matrix--after span:nth-child(4) { animation-delay: 2.83s; }
+.intro-matrix--after span:nth-child(5) { animation-delay: 2.93s; }
+.intro-matrix--after span:nth-child(6) { animation-delay: 3.03s; }
+.intro-matrix--after .intro-pivot {
+  background: rgba(37, 99, 235, .12);
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, .22);
+  border-radius: 6px;
+  color: var(--blue-800);
+  font-weight: 700;
+}
+
+/* 3. Branding reveal — the existing icon, title and subtitle. */
+.intro-brand { display: flex; flex-direction: column; align-items: center; }
+.intro-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 12vw, 64px);
+  height: clamp(52px, 12vw, 64px);
+  color: var(--blue-800);
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 10px 26px rgba(18, 59, 181, .18);
+  opacity: 0;
+  transform: scale(.82);
+  animation: introBrandIn .66s cubic-bezier(.2, .8, .2, 1) 2.86s forwards;
+}
+.intro-icon svg { width: 62%; height: 62%; }
+.intro-title {
+  margin-top: 14px;
+  font: 800 clamp(1.55rem, 5.4vw, 2.35rem)/1.15 var(--sans);
+  letter-spacing: -.02em;
+  color: var(--blue-950);
+  opacity: 0;
+  animation: introRiseIn .66s cubic-bezier(.2, .8, .2, 1) 3.07s forwards;
+}
+.intro-tagline {
+  margin-top: 5px;
+  font: italic 500 clamp(.92rem, 2.6vw, 1.15rem)/1.3 var(--sans);
+  color: var(--blue-700);
+  opacity: 0;
+  animation: introRiseIn .6s ease 3.29s forwards;
+}
+
+/* 4. Application transition — the real page eases into place. */
+.page-shell {
+  transition: opacity .66s ease, transform .66s cubic-bezier(.2, .8, .2, 1);
+}
+body.intro-active .page-shell {
+  opacity: 0;
+  transform: translateY(14px) scale(.99);
+}
+
+/* ---------- keyframes ---------- */
+@keyframes introGridIn { to { opacity: 1; } }
+@keyframes introNoteIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: .14; transform: translateY(0); }
+}
+@keyframes introRiseIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes introBrandIn {
+  from { opacity: 0; transform: scale(.82) translateY(12px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes introCellIn {
+  from { opacity: 0; transform: translateY(10px) scale(.94); filter: blur(2px); }
+  to   { opacity: 1; transform: translateY(0) scale(1); filter: none; }
+}
+@keyframes introFadeAway {
+  from { opacity: 1; }
+  to   { opacity: 0; transform: translateY(-8px) scale(.98); }
+}
+@keyframes introMatrixShow { to { opacity: 1; } }
+
+/* ---------- responsive ---------- */
+@media (max-width: 620px) {
+  .intro-content { gap: 20px; padding: 16px; }
+  .intro-operation-arrow { width: 140px; }
+  .intro-note--2, .intro-note--4 { display: none; }
+  .intro-matrix { gap: 6px 9px; }
+  .intro-matrix-stage { min-height: 96px; }
+}
+@media (max-height: 560px) {
+  .intro-content { gap: 14px; }
+  .intro-matrix-stage { min-height: 88px; }
+  .intro-note--3, .intro-note--4 { display: none; }
+}
+
+/* ---------- accessibility: no motion, no waiting ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none !important; }
+  body.intro-active .page-shell { opacity: 1; transform: none; }
+}
+
+```
+
 ## www/css/style.css
 ```css
-/* Mobile-first: styled for a phone screen, then widened for desktop. */
+/* ============================================================
+   FILE:   www/css/style.css
+   OWNER:  Track C (UI and packaging)
+   STATUS: DONE — redesigned to match the LinearSolve reference
+           (two-column blue dashboard). All selectors below are
+           presentation only; no application logic lives here.
+   ============================================================ */
 
-/* ---------- Colors and fonts ---------- */
+/* ---------- 1. Design tokens ---------- */
 :root {
-  --ink: #16233f;
-  --ink-soft: #52607a;
-  --paper: #f4f7fb;
+  --blue-950: #071d63;
+  --blue-900: #0b2b8f;
+  --blue-800: #123bb5;
+  --blue-700: #1d4ed8;
+  --blue-600: #2563eb;
+  --blue-500: #3b82f6;
+  --blue-100: #e8f1ff;
+  --blue-050: #f4f8ff;
+  --ink: #162a6b;
+  --ink-soft: #4a63a8;
+  --paper: #eef5ff;
   --card: #ffffff;
-  --rule: #d5dde9;
-  --grid: #e3e9f2;
-  --brand: #1e3a8a;
-  --brand-hover: #17306f;
-  --hi: #ffd84d;            /* highlighter yellow for the pivot */
-  --err-bg: #fdecea;
-  --err-line: #c0392b;
-  --err-ink: #7a1f16;
+  --line: #d6e4ff;
+  --line-strong: #b9d2ff;
+  --highlight: #ffe066;
+  --highlight-ink: #6b5000;
+  --danger-bg: #fff0f0;
+  --danger-line: #f4b8b8;
+  --danger-ink: #b3261e;
 
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --math: "Cambria Math", Georgia, "Times New Roman", serif;
   --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 }
 
-/* ---------- Page ---------- */
+/* ---------- 2. Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  padding: 16px;
-  font: 16px/1.5 var(--sans);   /* 16px minimum stops iOS zooming on focus */
+  min-height: 100vh;
+  padding: 18px;
+  font: 16px/1.5 var(--sans);
   color: var(--ink);
-  background-color: var(--paper);
-  /* graph paper */
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 24px 24px;
+  /* Soft white / light-blue academic palette. */
+  background:
+    radial-gradient(1100px 620px at 8% -8%, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, 0) 60%),
+    radial-gradient(980px 640px at 100% 4%, rgba(188, 215, 255, .45) 0%, rgba(188, 215, 255, 0) 58%),
+    linear-gradient(160deg, #fbfdff 0%, #f0f6ff 48%, #e3edff 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
 }
 
-main { max-width: 720px; margin: 0 auto; min-width: 0; }
+/* ---------- 2b. Mathematical backdrop ----------
+   A single fixed, non-interactive layer. Everything here is faint by design:
+   it reads as paper texture / marginal notes, never as foreground content. */
+.math-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
 
-h1, h2 { font-family: var(--serif); line-height: 1.25; margin: 0 0 .5rem; }
-h1 { font-size: 1.75rem; }
-p { margin: 0 0 .75rem; }
+/* Coordinate-plane grid, faded toward the edges. */
+.math-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(29, 78, 216, .055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 78, 216, .055) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 42%, #000 28%, transparent 92%);
+  mask-image: radial-gradient(ellipse at 50% 42%, #000 28%, transparent 92%);
+}
 
-:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+/* Gentle corner glows — a softer refinement of the previous bottom waves. */
+.math-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(620px 320px at 0% 108%, rgba(147, 189, 255, .28), transparent 70%),
+    radial-gradient(760px 340px at 102% 106%, rgba(110, 163, 245, .22), transparent 72%);
+}
 
-/* ---------- Input ---------- */
+/* Faint floating expressions / row-operation notes in the margins. */
+.math-glyph {
+  position: absolute;
+  font: italic 400 1.35rem/1 var(--math);
+  letter-spacing: .02em;
+  color: var(--blue-700);
+  opacity: .085;
+  white-space: nowrap;
+  animation: glyphDrift 22s ease-in-out infinite alternate;
+}
+.math-glyph sub { font-size: .68em; }
+.math-glyph--1 { top: 11%; left: 3%; font-size: 1.75rem; animation-delay: -3s; }
+.math-glyph--2 { top: 22%; right: 2.5%; font-size: 1.15rem; animation-delay: -9s; }
+.math-glyph--3 { top: 55%; left: 1.5%; font-size: 1.3rem; animation-delay: -15s; }
+.math-glyph--4 { top: 71%; right: 3%; font-size: 1.55rem; animation-delay: -6s; }
+.math-glyph--5 { bottom: 5%; left: 24%; font-size: 1.05rem; animation-delay: -12s; }
+.math-glyph--6 { bottom: 10%; right: 20%; font-size: 1.2rem; animation-delay: -18s; }
+
+@keyframes glyphDrift {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(10px, -16px, 0); }
+}
+
+/* Augmented-matrix brackets in the margins. */
+.matrix-deco {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(3, 1.5em) 1.7em;
+  gap: 6px 8px;
+  padding: 9px 0;
+  font: italic 1.05rem/1 var(--math);
+  color: var(--blue-700);
+  opacity: .07;
+}
+.matrix-deco::before,
+.matrix-deco::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: .34em;
+  border: 2px solid currentColor;
+}
+.matrix-deco::before { left: -.5em; border-right: 0; border-radius: 5px 0 0 5px; }
+.matrix-deco::after { right: -.5em; border-left: 0; border-radius: 0 5px 5px 0; }
+.matrix-deco span:nth-child(4) { border-left: 2px solid currentColor; padding-left: .4em; }
+.matrix-deco--a { top: 14%; right: 6%; transform: rotate(-6deg); }
+.matrix-deco--b { bottom: 14%; left: 4%; transform: rotate(5deg); }
+
+/* Thin plotted-line / row-operation hint. */
+.math-lines {
+  position: absolute;
+  top: 32%;
+  right: -3%;
+  width: min(38vw, 480px);
+  height: auto;
+  color: var(--blue-700);
+  opacity: .065;
+  transform: rotate(-8deg);
+}
+.math-lines path { fill: none; stroke: currentColor; stroke-width: 1.5; }
+
+h1, h2, h3, p { margin: 0; }
+
+:focus-visible { outline: 3px solid var(--blue-500); outline-offset: 2px; }
+
+.page-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* ---------- 3. Header ---------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 18px 30px;
+  color: #fff;
+  background: linear-gradient(115deg, var(--blue-950) 0%, var(--blue-800) 48%, var(--blue-600) 100%);
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 26px;
+  box-shadow: 0 12px 28px rgba(12, 45, 130, .24), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+
+.brand { display: flex; align-items: center; gap: 18px; min-width: 0; }
+
+.brand-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  color: var(--blue-800);
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 3px 10px rgba(4, 24, 80, .25);
+}
+.brand-icon svg { width: 34px; height: 34px; }
+
+.brand-text { min-width: 0; }
+.brand-text h1 {
+  font-size: clamp(1.5rem, 2.4vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+.brand-tagline {
+  margin-top: 4px;
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: 500;
+  color: #cfe0ff;
+}
+
+.header-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  font-size: .9rem;
+  font-weight: 600;
+  color: #eaf2ff;
+  background: rgba(255, 255, 255, .11);
+  border: 1px solid rgba(255, 255, 255, .32);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.header-note svg { width: 20px; height: 20px; flex: none; }
+
+/* ---------- 4. Single-column dashboard ---------- */
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.panel {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 2px 6px rgba(18, 59, 181, .05), 0 14px 34px rgba(18, 59, 181, .09);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 13px 22px;
+  color: #fff;
+  background: linear-gradient(100deg, var(--blue-900), var(--blue-700));
+}
+.panel-header .header-icon { width: 24px; height: 24px; flex: none; }
+.panel-header h2 {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.16rem;
+  font-weight: 750;
+  letter-spacing: .01em;
+}
+
+.panel-body { padding: 20px; }
+
+/* Scan button lives in the input panel header. */
+.scan-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font: 600 .85rem var(--sans);
+  color: #fff;
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .42);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+.scan-button svg { width: 16px; height: 16px; }
+.scan-button:hover { background: rgba(255, 255, 255, .25); transform: translateY(-1px); }
+.scan-button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+/* ---------- 5. Equation input ---------- */
+.input-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
 #input {
   display: block;
   width: 100%;
-  min-height: 9.5rem;            /* about 4 equations */
-  padding: 12px;
-  font: 1.0625rem/1.6 var(--mono);
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
+  min-height: 180px;
+  padding: 18px 18px 40px;
+  font: 600 1.22rem/1.65 var(--mono);
+  color: var(--blue-800);
+  background: #fff;
+  border: 2px solid var(--line-strong);
+  border-radius: 14px;
   resize: vertical;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+#input::placeholder { color: #9bb2e0; font-weight: 500; }
+#input:focus {
+  outline: none;
+  border-color: var(--blue-600);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
 }
 
-/* ---------- Buttons ---------- */
-.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.char-count {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  font: 600 .82rem var(--sans);
+  color: var(--ink-soft);
+  pointer-events: none;
+}
 
-#solveBtn, #scanBtn {
-  min-height: 44px;
-  padding: 0 20px;
-  font: 600 1rem var(--sans);
-  border-radius: 8px;
-  cursor: pointer;
+/* Example chips (existing functionality, restyled). */
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  width: 100%;
+  max-width: 620px;
+  margin: 12px auto;
 }
-#solveBtn {
-  flex: 1 1 10rem;
-  color: #fff;
-  background: var(--brand);
-  border: 1px solid var(--brand);
-}
-#solveBtn:hover { background: var(--brand-hover); }
-#scanBtn {
-  color: var(--brand);
-  background: var(--card);
-  border: 1px solid var(--brand);
-}
-#scanBtn:hover { background: #eaf0ff; }
-#solveBtn:disabled, #scanBtn:disabled { opacity: .55; cursor: not-allowed; }
-
-/* ---------- Example chips ---------- */
-#examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-#examples button {
-  min-height: 36px;
-  padding: 0 14px;
-  font: .9375rem var(--mono);
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--rule);
+.examples button {
+  min-height: 30px;
+  padding: 0 11px;
+  font: 600 .8rem var(--sans);
+  color: var(--blue-800);
+  background: var(--blue-100);
+  border: 1px solid var(--line);
   border-radius: 999px;
   cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
 }
-#examples button:hover { border-color: var(--brand); }
+.examples button:hover { background: #d9e8ff; border-color: var(--blue-500); }
 
-/* ---------- Error message (hidden when empty) ---------- */
+/* Error banner. */
 #error {
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  color: var(--err-ink);
-  background: var(--err-bg);
-  border: 1px solid var(--err-line);
-  border-left-width: 5px;
-  border-radius: 8px;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto 14px;
+  padding: 11px 14px;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--danger-ink);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-line);
+  border-left: 5px solid var(--danger-ink);
+  border-radius: 10px;
 }
 #error:empty { display: none; }
 
-/* ---------- Answer (hidden when empty) ---------- */
-#answer {
-  margin: 0 0 20px;
-  padding: 16px;
-  background: var(--card);
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  font-size: 1.25rem;
+/* ---------- 6. Keypad ---------- */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 620px;
+  margin: 4px auto 0;
+}
+
+.key {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 4px;
+  font: 700 1.32rem var(--sans);
+  color: var(--blue-800);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 2px 5px rgba(18, 59, 181, .05);
+  cursor: pointer;
+  transition: transform .14s ease, box-shadow .14s ease, background .14s ease;
+}
+.key svg { width: 24px; height: 24px; }
+.key:hover { background: #f3f7ff; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(18, 59, 181, .12); }
+.key:active { transform: translateY(0); box-shadow: 0 1px 3px rgba(18, 59, 181, .12); }
+
+.key--op, .key--fn {
+  font-size: 1.05rem;
+  background: #eaf2ff;
+  border-color: #d2e2ff;
+}
+.key--op:hover, .key--fn:hover { background: #ddeaff; }
+.key--clear {
+  font-size: 1.05rem;
+  color: #d14343;
+  background: #fff0f0;
+  border-color: #ffd6d6;
+}
+.key--clear:hover { background: #ffe3e3; }
+
+.solve-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 620px;
+  min-height: 62px;
+  margin: 16px auto 0;
+  font: 700 1.28rem var(--sans);
+  color: #fff;
+  background: linear-gradient(100deg, var(--blue-800), var(--blue-600));
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 8px 18px rgba(18, 59, 181, .25);
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+.solve-button svg { width: 25px; height: 25px; }
+.solve-button:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(18, 59, 181, .32); filter: brightness(1.05); }
+.solve-button:active { transform: translateY(0); }
+.solve-button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+/* ---------- 7. Solution steps ---------- */
+.solution-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 100%;
+}
+
+.steps { display: flex; flex-direction: column; gap: 12px; }
+
+.empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+.empty-state strong { color: var(--blue-800); }
+
+@keyframes stepIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px 20px;
+  background: linear-gradient(180deg, #fff 0%, #fbfdff 100%);
+  border: 1px solid #dbe8ff;
+  border-radius: 16px;
+  box-shadow: 0 2px 4px rgba(18, 59, 181, .04), 0 8px 18px rgba(18, 59, 181, .05);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  animation: stepIn .34s ease backwards;
+}
+.step-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: 0 10px 24px rgba(18, 59, 181, .10);
+}
+.step-card--operation { background: linear-gradient(180deg, #fff 0%, #f4f9ff 100%); }
+.step-card--result {
+  background: linear-gradient(110deg, #eef5ff, #f8fbff);
+  border-color: #bdd5ff;
+}
+
+.step-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-top: 1px;
+  font: 700 .92rem/1 var(--sans);
+  color: #fff;
+  background: linear-gradient(145deg, var(--blue-600), var(--blue-900));
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(18, 59, 181, .3);
+}
+
+.step-text { flex: 1 1 auto; min-width: 0; }
+.step-title {
+  font: 700 1.02rem/1.45 var(--sans);
+  color: var(--blue-900);
   overflow-wrap: anywhere;
 }
-#answer:empty { display: none; }
-#answer h2 { font-size: 1.375rem; }
-#answer ul { margin: 0; padding: 0; list-style: none; }
-#answer li { font: 1.375rem/1.7 var(--serif); }
+.step-title sub { font-size: .72em; }
+.step-card--operation .step-title {
+  font: 700 1.12rem/1.45 var(--math);
+  color: var(--blue-800);
+  letter-spacing: .01em;
+}
+.step-card--result .step-title { font-weight: 800; }
+.step-why {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #d9e6ff;
+  font-size: .88rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
 
-/* ---------- Step cards ---------- */
-#steps { counter-reset: step -1; }   /* the starting matrix is step 0 */
+.step-matrix {
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e3edff;
+  border-radius: 12px;
+  -webkit-overflow-scrolling: touch;
+}
 
-.step {
-  counter-increment: step;
-  margin: 0 0 12px;
-  padding: 14px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
+/* Original system with a large curly brace. */
+.system-lines {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
   min-width: 0;
 }
-.step-title {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font: 600 1.0625rem var(--serif);
-  margin: 0 0 .25rem;
-}
-.step-title::before {            /* round step number */
-  content: counter(step);
+.system-brace {
   flex: none;
-  min-width: 1.75rem;
-  padding: 0 .4rem;
-  text-align: center;
-  font: 600 .875rem/1.75rem var(--sans);
-  color: #fff;
-  background: var(--ink);
-  border-radius: 999px;
+  font: 400 3.1rem/.75 var(--math);
+  color: var(--blue-800);
+  transform: scaleX(.78);
+  transform-origin: right center;
 }
-.step-why { color: var(--ink-soft); margin: 0 0 .75rem; }
-
-/* ---------- Matrix ---------- */
-.matrix-wrap { max-width: 100%; overflow-x: auto; }   /* wide matrices scroll here, not the page */
-.matrix {
-  margin: 0 auto;
-  border-collapse: collapse;
-  font: 1rem var(--mono);
-  font-variant-numeric: tabular-nums;
-  border-left: 2px solid var(--ink);    /* [ ] brackets */
-  border-right: 2px solid var(--ink);
-  border-radius: 6px;
-}
-.matrix td {
-  min-width: 2.75rem;
-  padding: 6px 10px;
-  text-align: center;
+.system-equations { min-width: 0; }
+.system-equations p {
+  font: italic 1.08rem/1.6 var(--math);
+  color: var(--blue-900);
   white-space: nowrap;
 }
-.matrix td:last-child { border-left: 2px dashed var(--ink-soft); }   /* divider before the constants */
-.matrix td.pivot { background: var(--hi); font-weight: 700; border-radius: 4px; }
 
-/* ---------- Wider screens ---------- */
-@media (min-width: 600px) {
-  body { padding: 32px 24px; }
-  h1 { font-size: 2.125rem; }
-  #solveBtn { flex: 0 0 auto; }
-  .step { padding: 16px 20px; }
+/* Matrices. */
+.matrix-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.matrix {
+  margin: 0 auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: 1.05rem/1.45 var(--math);
+  font-variant-numeric: tabular-nums;
+  color: var(--blue-950);
+  border-left: 2.5px solid var(--blue-800);
+  border-right: 2.5px solid var(--blue-800);
+  border-radius: 4px;
 }
+.matrix td {
+  min-width: 2.4rem;
+  padding: 7px 11px;
+  text-align: center;
+  white-space: nowrap;
+  transition: background .15s ease;
+}
+.matrix tbody tr:hover td { background: #f3f8ff; }
+.matrix td:last-child {
+  border-left: 2px solid var(--blue-800);
+  padding-left: 18px;
+}
+.matrix td.pivot {
+  background: var(--highlight);
+  color: var(--highlight-ink);
+  font-weight: 800;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px #f2c94c;
+}
+.matrix tbody tr:hover td.pivot { background: #ffd84d; }
+
+/* Final answer card. */
+.answer:empty { display: none; }
+.final-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 22px;
+  background: linear-gradient(110deg, #e7f1ff 0%, #f2f8ff 60%, #eaf3ff 100%);
+  border: 1px solid #bcd5ff;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(18, 59, 181, .06), inset 0 1px 0 #fff;
+  color: var(--blue-900);
+  animation: stepIn .4s ease backwards;
+  animation-delay: .12s;
+}
+.final-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #fff;
+  background: linear-gradient(145deg, var(--blue-600), var(--blue-900));
+  border-radius: 50%;
+  box-shadow: 0 3px 9px rgba(18, 59, 181, .28);
+}
+.final-icon svg { width: 24px; height: 24px; }
+.final-label { font-weight: 800; font-size: 1.12rem; letter-spacing: .01em; }
+.final-value {
+  flex: 1 1 280px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  min-width: 0;
+  font: italic 1.15rem/1.5 var(--math);
+  color: var(--blue-950);
+}
+.final-var { white-space: nowrap; }
+.final-var + .final-var::before { content: ", "; font-style: normal; color: var(--blue-800); }
+.final-status {
+  padding: 6px 12px;
+  font: 700 .78rem var(--sans);
+  color: var(--blue-800);
+  background: #fff;
+  border: 1px solid #cfe0ff;
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(18, 59, 181, .06);
+  white-space: nowrap;
+}
+
+/* ---------- 8. Responsive ---------- */
+@media (max-width: 1020px) {
+  .header-note { white-space: normal; }
+}
+
+@media (max-width: 620px) {
+  body { padding: 10px; }
+  /* Thin out the marginal decorations on narrow screens. */
+  .math-glyph--3, .math-glyph--5, .matrix-deco--b { display: none; }
+  .math-lines { right: -14%; width: 70vw; opacity: .04; }
+  .app-header { padding: 16px 18px; border-radius: 20px; gap: 14px; }
+  .brand-icon { width: 48px; height: 48px; border-radius: 13px; }
+  .brand-icon svg { width: 28px; height: 28px; }
+  .header-note { font-size: .8rem; padding: 7px 12px; }
+  .panel-header { padding: 12px 16px; min-height: 56px; }
+  .panel-header h2 { font-size: 1.04rem; }
+  .panel-body { padding: 14px; }
+  #input { min-height: 150px; font-size: 1.1rem; }
+  .keypad { gap: 7px; }
+  .key { min-height: 50px; font-size: 1.15rem; border-radius: 10px; }
+  .key--op, .key--fn, .key--clear { font-size: .95rem; }
+  .steps { gap: 10px; }
+  .step-card { padding: 13px 14px; gap: 12px; flex-wrap: wrap; }
+  .step-number { width: 30px; height: 30px; font-size: .84rem; }
+  .step-matrix { width: 100%; padding: 6px 8px; }
+  .matrix td { min-width: 2rem; padding: 5px 8px; font-size: .94rem; }
+  .matrix td:last-child { padding-left: 13px; }
+  .final-bar { padding: 14px 16px; gap: 10px; }
+  .final-icon { width: 38px; height: 38px; }
+  .final-icon svg { width: 21px; height: 21px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 ```
 
 ## www/index.html
@@ -295,181 +1027,639 @@ p { margin: 0 0 .75rem; }
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gauss-Jordan Solver</title>
+  <meta name="theme-color" content="#123bb5">
+  <meta name="description" content="Solve systems of linear equations step by step with Gauss-Jordan elimination.">
+  <title>Linear Equations Solver — LinearSolve</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/intro.css">
+  <noscript><style>.intro { display: none !important; }</style></noscript>
 </head>
 <body>
-  <main>
-    <h1>Gauss-Jordan Solver</h1>
-    <p>Type a system of linear equations, one per line, or scan it from a photo.</p>
+  <!-- One-time opening animation. Purely visual and removed after the reveal;
+       the real application below is never rebuilt or reloaded. -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro-grid"></div>
 
-    <label for="input">Equations</label>
-    <textarea id="input" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="2x + y = 8&#10;x - y = 1"></textarea>
-
-    <div class="actions">
-      <button id="solveBtn" type="button">Solve</button>
-      <button id="scanBtn" type="button">Scan</button>
-      <input type="file" id="fileInput" accept="image/*" capture="environment" hidden>
+    <div class="intro-notes">
+      <span class="intro-note intro-note--1">Ax = b</span>
+      <span class="intro-note intro-note--2">R₂ &rarr; R₂ &minus; 2R₁</span>
+      <span class="intro-note intro-note--3">[ A | b ]</span>
+      <span class="intro-note intro-note--4">x, y, z</span>
     </div>
 
-    <div id="examples" aria-label="Examples"></div>
+    <div class="intro-content">
+      <div class="intro-operation">
+        <span class="intro-operation-text">R₁ &rarr; &frac12;R₁ &nbsp;/&nbsp; R₂ &rarr; R₂ &minus; R₁</span>
+        <svg class="intro-operation-arrow" viewBox="0 0 180 14" aria-hidden="true">
+          <path d="M2 7 H170 M162 2 L170 7 L162 12"></path>
+        </svg>
+      </div>
 
-    <div id="error" role="alert"></div>
-    <section id="answer" aria-live="polite"></section>
-    <section id="steps"></section>
-  </main>
+      <div class="intro-matrix-stage">
+        <div class="intro-matrix intro-matrix--before">
+          <span>2</span><span>1</span><span>8</span>
+          <span>1</span><span>&minus;1</span><span>1</span>
+        </div>
+        <div class="intro-matrix intro-matrix--after">
+          <span class="intro-pivot">1</span><span>0</span><span>3</span>
+          <span>0</span><span class="intro-pivot">1</span><span>2</span>
+        </div>
+      </div>
 
-  <!-- Order matters: later scripts use the earlier ones. -->
+      <div class="intro-brand">
+        <span class="intro-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="3"></rect>
+            <rect x="7.5" y="5.5" width="9" height="3.5" rx="1"></rect>
+            <circle cx="8" cy="13" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="12" cy="13" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="16" cy="13" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="8" cy="17.5" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="12" cy="17.5" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="16" cy="17.5" r="1.05" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </span>
+        <p class="intro-title">Linear Equations Solver</p>
+        <p class="intro-tagline">Transform &bull; Eliminate &bull; Solve</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decorative mathematical backdrop. Purely visual: hidden from assistive tech
+       and unable to receive pointer events, so it never affects the calculator. -->
+  <div class="math-backdrop" aria-hidden="true">
+    <span class="math-glyph math-glyph--1">Ax = b</span>
+    <span class="math-glyph math-glyph--2">R₂ &rarr; R₂ &minus; 2R₁</span>
+    <span class="math-glyph math-glyph--3">[ A | b ]</span>
+    <span class="math-glyph math-glyph--4">x + y + z</span>
+    <span class="math-glyph math-glyph--5">&Sigma; a<sub>ij</sub>x<sub>j</sub> = b<sub>i</sub></span>
+    <span class="math-glyph math-glyph--6">&rarr; rref(A)</span>
+
+    <div class="matrix-deco matrix-deco--a">
+      <span>1</span><span>2</span><span>&minus;1</span><span>8</span>
+      <span>0</span><span>1</span><span>3</span><span>5</span>
+    </div>
+    <div class="matrix-deco matrix-deco--b">
+      <span>1</span><span>0</span><span>2</span><span>7</span>
+      <span>0</span><span>1</span><span>&minus;3</span><span>1</span>
+    </div>
+
+    <svg class="math-lines" viewBox="0 0 520 220" aria-hidden="true">
+      <path d="M10 190 H510"></path>
+      <path d="M40 210 V10"></path>
+      <path d="M70 175 L470 45"></path>
+      <path d="M150 150 H350" stroke-dasharray="6 7"></path>
+      <path d="m340 143 10 7 -10 7"></path>
+    </svg>
+  </div>
+
+  <div class="page-shell">
+    <!-- Full-width branded header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="3"></rect>
+            <rect x="7.5" y="5.5" width="9" height="3.5" rx="1"></rect>
+            <circle cx="8" cy="13" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="12" cy="13" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="16" cy="13" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="8" cy="17.5" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="12" cy="17.5" r="1.05" fill="currentColor" stroke="none"></circle>
+            <circle cx="16" cy="17.5" r="1.05" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>Linear Equations Solver</h1>
+          <p class="brand-tagline">Transform &bull; Eliminate &bull; Solve</p>
+        </div>
+      </div>
+      <p class="header-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 4 2 9l10 5 10-5-10-5Z"></path>
+          <path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"></path>
+          <path d="M22 9v5"></path>
+        </svg>
+        <span>Solve Systems of Linear Equations with Ease</span>
+      </p>
+    </header>
+
+    <main class="dashboard">
+      <!-- Left column: input -->
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <div class="panel-header">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+          <h2 id="input-heading">Enter Your Equations</h2>
+          <button id="scanBtn" class="scan-button" type="button" title="Scan equations from a photo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 8h3l1.5-2h9L18 8h3v11H3z"></path>
+              <circle cx="12" cy="13" r="3.2"></circle>
+            </svg>
+            <span class="scan-label">Scan</span>
+          </button>
+          <input type="file" id="fileInput" accept="image/*" capture="environment" hidden>
+        </div>
+
+        <div class="panel-body">
+          <div class="input-wrap">
+            <textarea id="input" rows="5" maxlength="200" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="2x + y = 8&#10;x - y = 1" aria-label="Equations, one per line" readonly></textarea>
+            <span id="charCount" class="char-count" aria-live="polite">0 / 200</span>
+          </div>
+
+          <div id="examples" class="examples" aria-label="Example systems"></div>
+
+          <div id="error" role="alert"></div>
+
+          <div class="keypad" role="group" aria-label="Equation keypad">
+            <button type="button" class="key" data-insert="1">1</button>
+            <button type="button" class="key" data-insert="2">2</button>
+            <button type="button" class="key" data-insert="3">3</button>
+            <button type="button" class="key key--op" data-insert="+">+</button>
+            <button type="button" class="key key--op" data-insert="-">&#8722;</button>
+
+            <button type="button" class="key" data-insert="4">4</button>
+            <button type="button" class="key" data-insert="5">5</button>
+            <button type="button" class="key" data-insert="6">6</button>
+            <button type="button" class="key key--fn" data-action="backspace" aria-label="Backspace">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L2 12z"></path>
+                <path d="m12 9 5 6M17 9l-5 6"></path>
+              </svg>
+            </button>
+            <button type="button" class="key key--clear" data-action="clear">AC</button>
+
+            <button type="button" class="key" data-insert="7">7</button>
+            <button type="button" class="key" data-insert="8">8</button>
+            <button type="button" class="key" data-insert="9">9</button>
+            <button type="button" class="key key--op" data-insert="x">x</button>
+            <button type="button" class="key key--op" data-insert="y">y</button>
+
+            <button type="button" class="key" data-insert="0">0</button>
+            <button type="button" class="key key--op" data-insert="=">=</button>
+            <button type="button" class="key key--fn" data-insert=" ">Space</button>
+            <button type="button" class="key key--op" data-insert="z">z</button>
+            <button type="button" class="key key--fn" data-action="enter" aria-label="New line">&#8629;</button>
+          </div>
+
+          <button id="solveBtn" class="solve-button" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="2" width="16" height="20" rx="3"></rect>
+              <rect x="7.5" y="5.5" width="9" height="3.5" rx="1"></rect>
+              <circle cx="8" cy="13" r="1.05" fill="currentColor" stroke="none"></circle>
+              <circle cx="12" cy="13" r="1.05" fill="currentColor" stroke="none"></circle>
+              <circle cx="16" cy="13" r="1.05" fill="currentColor" stroke="none"></circle>
+              <circle cx="8" cy="17.5" r="1.05" fill="currentColor" stroke="none"></circle>
+              <circle cx="12" cy="17.5" r="1.05" fill="currentColor" stroke="none"></circle>
+              <circle cx="16" cy="17.5" r="1.05" fill="currentColor" stroke="none"></circle>
+            </svg>
+            <span>Solve System</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right column: solution -->
+      <section class="panel solution-panel" aria-labelledby="solution-heading">
+        <div class="panel-header">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="m8 12 3 3 5-6"></path>
+          </svg>
+          <h2 id="solution-heading">Solution &amp; RREF Transformation</h2>
+        </div>
+
+        <div class="panel-body solution-body">
+          <div id="steps" class="steps" aria-live="polite">
+            <p class="empty-state">Enter your equations and press <strong>Solve System</strong> to watch each Gauss&ndash;Jordan transformation, step by step.</p>
+          </div>
+          <div id="answer" class="answer" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="js/fraction.js"></script>
   <script src="js/parser.js"></script>
   <script src="js/solver.js"></script>
   <script src="js/ocr.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/intro.js"></script>
 </body>
 </html>
+
 ```
 
 ## www/js/app.js
 ```js
-// Connects the page to the parser, solver and scanner. The only file that touches the page.
-//   parse(text) -> { vars, M }      solve(M, vars) -> { steps, status, sol, free, M }
-//   scanImage(file) -> Promise<text>   str(fraction) -> display text
+/* ============================================================
+   FILE:   www/js/app.js
+   OWNER:  Track C (UI and packaging)
+   STATUS: DONE — redesigned presentation; all original behavior
+           (parse, solve, scan, examples, errors) is preserved.
+
+   USES (README section 5, do not change these)
+   parse(text)       -> { vars, M }                   (parser.js)
+   solve(M, vars)    -> { steps, status, sol, free, M } (solver.js)
+   scanImage(file)   -> Promise<string>               (ocr.js)
+   str(fraction)     -> display string                (fraction.js)
+   ============================================================ */
 
 document.addEventListener('DOMContentLoaded', function () {
-  var input = document.getElementById('input');
-  var solveBtn = document.getElementById('solveBtn');
-  var scanBtn = document.getElementById('scanBtn');
-  var fileInput = document.getElementById('fileInput');
-  var examples = document.getElementById('examples');
-  var errorBox = document.getElementById('error');
-  var answer = document.getElementById('answer');
-  var steps = document.getElementById('steps');
+  // ---------- 1. Find the page elements ----------
+  var input = document.getElementById('input')
+  var solveBtn = document.getElementById('solveBtn')
+  var scanBtn = document.getElementById('scanBtn')
+  var fileInput = document.getElementById('fileInput')
+  var examples = document.getElementById('examples')
+  var errorBox = document.getElementById('error')
+  var answer = document.getElementById('answer')
+  var steps = document.getElementById('steps')
+  var charCount = document.getElementById('charCount')
+  var keypad = document.querySelector('.keypad')
 
+  var missing = []
+  if (!input) missing.push('input')
+  if (!solveBtn) missing.push('solveBtn')
+  if (!scanBtn) missing.push('scanBtn')
+  if (!fileInput) missing.push('fileInput')
+  if (!examples) missing.push('examples')
+  if (!errorBox) missing.push('error')
+  if (!answer) missing.push('answer')
+  if (!steps) missing.push('steps')
+
+  if (missing.length > 0) {
+    var message = 'app.js cannot start. Missing element(s): #' + missing.join(', #')
+    console.error(message)
+    if (errorBox) errorBox.textContent = message
+    return
+  }
+
+  // The textarea is readonly by default (see index.html) so the native mobile
+  // keyboard never pops up. On non-touch (desktop) browsers we re-enable typing.
+  if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) {
+    input.removeAttribute('readonly')
+  }
+
+  var MAX_LEN = 200
+  var scanLabel = scanBtn.querySelector('.scan-label')
+
+  // Four of the seven systems from README section 8. Each shows a different
+  // kind of result: a 3x3 system, a 2x2 system, no solution, and free variables.
   var EXAMPLES = [
-    { label: '3 variables', system: '2x + y - z = 8\n-3x - y + 2z = -11\n-2x + y + 2z = -3' },
-    { label: '2 variables', system: 'x + y = 3\nx - y = 1' },
-    { label: 'No solution', system: 'x + y = 2\nx + y = 5' },
-    { label: 'Infinitely many', system: 'x + 2y - z = 4\n2x + 4y - 2z = 8' },
-  ];
+    {
+      label: '3 variables',
+      system: '2x + y - z = 8\n-3x - y + 2z = -11\n-2x + y + 2z = -3',
+    },
+    {
+      label: '2 variables',
+      system: 'x + y = 3\nx - y = 1',
+    },
+    {
+      label: 'No solution',
+      system: 'x + y = 2\nx + y = 5',
+    },
+    {
+      label: 'Infinitely many',
+      system: 'x + 2y - z = 4\n2x + 4y - 2z = 8',
+    },
+  ]
 
-  var TITLES = { one: 'Unique solution', none: 'No solution', many: 'Infinitely many solutions' };
+  // ---------- 2. Small helpers ----------
+  function clearResults() {
+    errorBox.textContent = ''
+    answer.textContent = ''
+    steps.textContent = ''
+  }
 
   function showError(err) {
-    errorBox.textContent = err.message || 'Something went wrong. Please try again.';
+    errorBox.textContent = err && err.message ? err.message : 'Something went wrong. Please try again.'
   }
 
-  // Heading plus one line per answer (e.g. "x = 2").
+  function updateCharCount() {
+    if (charCount) charCount.textContent = input.value.length + ' / ' + MAX_LEN
+  }
+
+  // Bring the solution panel into view after solving. The page is a single
+  // column, so this lands the user at the top of the solution — not at the
+  // bottom of the page.
+  function revealSolution() {
+    var panel = document.querySelector('.solution-panel')
+    var inputPanel = document.querySelector('.input-panel')
+    if (!panel || !inputPanel) return
+
+    // Skip if the solution is already on screen.
+    if (panel.getBoundingClientRect().top < inputPanel.getBoundingClientRect().bottom - 1) return
+
+    var top = panel.getBoundingClientRect().top
+    if (top >= 0 && top < 80) return // already in view
+
+    var reduceMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({
+      top: Math.max(0, window.scrollY + top - 14),
+      behavior: reduceMotion ? 'auto' : 'smooth'
+    })
+  }
+
+  // Insert text at the caret (or replace the current selection). This is what
+  // keeps the calculator keypad and the textarea as one editable input.
+  function insertText(text) {
+    var start = input.selectionStart
+    var end = input.selectionEnd
+    if (start === null || end === null) start = end = input.value.length
+
+    var room = MAX_LEN - input.value.length + (end - start)
+    if (room <= 0) return
+    text = text.slice(0, room)
+
+    input.value = input.value.slice(0, start) + text + input.value.slice(end)
+    var caret = start + text.length
+    input.setSelectionRange(caret, caret)
+    input.focus()
+    updateCharCount()
+  }
+
+  function backspace() {
+    var start = input.selectionStart
+    var end = input.selectionEnd
+    if (start === null || end === null) start = end = input.value.length
+    if (start === end) {
+      if (start === 0) return
+      start = end - 1
+    }
+    input.value = input.value.slice(0, start) + input.value.slice(end)
+    input.setSelectionRange(start, start)
+    input.focus()
+    updateCharCount()
+  }
+
+  // ---------- 3. Keypad: digits, variables, operators, edit keys ----------
+  if (keypad) {
+    keypad.addEventListener('click', function (event) {
+      var button = event.target.closest('button')
+      if (!button) return
+
+      if (button.hasAttribute('data-insert')) {
+        insertText(button.getAttribute('data-insert'))
+        return
+      }
+
+      var action = button.getAttribute('data-action')
+      if (action === 'backspace') backspace()
+      else if (action === 'clear') {
+        input.value = ''
+        updateCharCount()
+        input.focus()
+      } else if (action === 'enter') insertText('\n')
+    })
+  }
+
+  // ---------- 4. Final answer ----------
   function renderAnswer(result) {
-    var heading = document.createElement('h2');
-    heading.textContent = TITLES[result.status];
-    answer.appendChild(heading);
+    var bar = document.createElement('div')
+    bar.className = 'final-bar'
 
-    var list = document.createElement('ul');
-    result.sol.forEach(function (line) {
-      var item = document.createElement('li');
-      item.textContent = line;
-      list.appendChild(item);
-    });
-    answer.appendChild(list);
+    var icon = document.createElement('span')
+    icon.className = 'final-icon'
+    icon.setAttribute('aria-hidden', 'true')
+    // Static trophy markup only — no user input is ever placed in innerHTML.
+    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"></path>' +
+      '<path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3"></path>' +
+      '<path d="M12 13v4M9 21h6M10 17h4v4h-4z"></path></svg>'
+
+    var label = document.createElement('span')
+    label.className = 'final-label'
+    label.textContent = 'Final Answer:'
+
+    var value = document.createElement('span')
+    value.className = 'final-value'
+    if (Array.isArray(result.sol)) {
+      var lines = result.status === 'none' ? [result.sol.join(' ')] : result.sol
+      lines.forEach(function (line) {
+        var item = document.createElement('span')
+        item.className = 'final-var'
+        item.textContent = line
+        value.appendChild(item)
+      })
+    }
+
+    var status = document.createElement('span')
+    status.className = 'final-status'
+    status.textContent = result.status === 'one' ? 'Unique solution'
+      : result.status === 'many' ? 'Infinitely many solutions' : 'No solution'
+
+    bar.appendChild(icon)
+    bar.appendChild(label)
+    bar.appendChild(value)
+    bar.appendChild(status)
+    answer.appendChild(bar)
   }
 
-  // One matrix as a table. pivot is [row, col] (highlighted) or null.
-  function buildMatrixTable(matrix, pivot) {
-    var wrap = document.createElement('div');
-    wrap.className = 'matrix-wrap';
-    var table = document.createElement('table');
-    table.className = 'matrix';
-    var tbody = document.createElement('tbody');
+  // ---------- 5. One matrix as a table ----------
+  function buildMatrixTable(matrix, vars, pivot) {
+    var wrap = document.createElement('div')
+    wrap.className = 'matrix-wrap step-matrix'
 
-    matrix.forEach(function (row, r) {
-      var tr = document.createElement('tr');
-      row.forEach(function (fraction, c) {
-        var td = document.createElement('td');
-        td.textContent = str(fraction);
-        if (pivot && pivot[0] === r && pivot[1] === c) td.className = 'pivot';
-        tr.appendChild(td);
-      });
-      tbody.appendChild(tr);
-    });
+    var table = document.createElement('table')
+    table.className = 'matrix'
+    var tbody = document.createElement('tbody')
 
-    table.appendChild(tbody);
-    wrap.appendChild(table);
-    return wrap;
+    matrix.forEach(function (row, rowIndex) {
+      var tableRow = document.createElement('tr')
+
+      row.forEach(function (fraction, colIndex) {
+        var cell = document.createElement('td')
+        cell.textContent = str(fraction)
+
+        // step.pv is [row, column] when there is a pivot in this step.
+        if (pivot && pivot[0] === rowIndex && pivot[1] === colIndex) {
+          cell.className = 'pivot'
+        }
+        tableRow.appendChild(cell)
+      })
+
+      tbody.appendChild(tableRow)
+    })
+
+    table.appendChild(tbody)
+    wrap.appendChild(table)
+    return wrap
   }
 
-  // One card per step: what was done, why, and the matrix afterwards.
-  function renderSteps(stepList) {
-    stepList.forEach(function (step) {
-      var card = document.createElement('div');
-      card.className = 'step';
+  // ---------- 6. Step cards ----------
+  function makeStepCard(number, title, whyText, variant) {
+    var card = document.createElement('div')
+    card.className = 'step-card'
+    if (variant) card.classList.add('step-card--' + variant)
 
-      var title = document.createElement('p');
-      title.className = 'step-title';
-      title.innerHTML = step.text;   // safe: written by solver.js (only <sub> tags), never user input
-      card.appendChild(title);
+    var badge = document.createElement('span')
+    badge.className = 'step-number'
+    badge.textContent = number
 
-      var why = document.createElement('p');
-      why.className = 'step-why';
-      why.textContent = step.why;
-      card.appendChild(why);
+    var text = document.createElement('div')
+    text.className = 'step-text'
 
-      card.appendChild(buildMatrixTable(step.M, step.pv));
-      steps.appendChild(card);
-    });
+    var titleNode = document.createElement('p')
+    titleNode.className = 'step-title'
+    if (title.indexOf('<') === -1) titleNode.textContent = title
+    else titleNode.innerHTML = title // solver.js row labels only contain <sub> tags
+
+    text.appendChild(titleNode)
+
+    if (whyText) {
+      var why = document.createElement('p')
+      why.className = 'step-why'
+      why.textContent = whyText
+      text.appendChild(why)
+    }
+
+    card.appendChild(badge)
+    card.appendChild(text)
+    return { card: card, text: text }
   }
 
+  // The user's own equations, shown verbatim beside a curly brace.
+  function renderOriginalSystem(systemText, number) {
+    var built = makeStepCard(number, 'Original System of Equations')
+    var system = document.createElement('div')
+    system.className = 'system-lines'
+
+    var brace = document.createElement('span')
+    brace.className = 'system-brace'
+    brace.setAttribute('aria-hidden', 'true')
+    brace.textContent = '{'
+
+    var lines = document.createElement('div')
+    lines.className = 'system-equations'
+    systemText.split(/[\r\n;]+/).forEach(function (line) {
+      line = line.trim()
+      if (!line) return
+      var p = document.createElement('p')
+      p.textContent = line
+      lines.appendChild(p)
+    })
+
+    system.appendChild(brace)
+    system.appendChild(lines)
+    built.text.appendChild(system)
+    return built.card
+  }
+
+  function renderSteps(result, parsed, systemText) {
+    var fragment = document.createDocumentFragment()
+    var number = 1
+
+    // 1. The system exactly as the user entered it.
+    fragment.appendChild(renderOriginalSystem(systemText, number++))
+
+    // 2. The augmented matrix the solver actually receives.
+    var converted = makeStepCard(number++, 'Convert to Augmented Matrix')
+    converted.text.appendChild(buildMatrixTable(parsed.M, parsed.vars, null))
+    fragment.appendChild(converted.card)
+
+    // 3. Every elementary row operation recorded by the solver.
+    //    steps[0] is the starting matrix, already shown above.
+    result.steps.slice(1).forEach(function (step) {
+      var card = makeStepCard(number++, step.text, step.why, 'operation')
+      if (Array.isArray(step.M)) {
+        card.card.appendChild(buildMatrixTable(step.M, parsed.vars, step.pv))
+      }
+      fragment.appendChild(card.card)
+    })
+
+    // 4. The reduced row echelon form produced by the solver.
+    var rref = makeStepCard(number++, 'Reduced Row Echelon Form (RREF)', null, 'result')
+    rref.text.appendChild(buildMatrixTable(result.M, parsed.vars, null))
+    fragment.appendChild(rref.card)
+
+    // Gentle staggered entrance for the freshly generated cards.
+    Array.prototype.forEach.call(fragment.children, function (card, i) {
+      card.style.animationDelay = Math.min(i * 35, 350) + 'ms'
+    })
+
+    steps.appendChild(fragment)
+  }
+
+  // ---------- 7. Solve flow ----------
   function solveFlow() {
-    errorBox.textContent = '';
-    answer.textContent = '';
-    steps.textContent = '';
+    clearResults()
+    updateCharCount()
+
+    if (typeof parse !== 'function' || typeof solve !== 'function' || typeof str !== 'function') {
+      errorBox.textContent = 'The solver scripts did not load. Reload the page and try again.'
+      return
+    }
 
     try {
-      var parsed = parse(input.value);
-      var result = solve(parsed.M, parsed.vars);
-      renderAnswer(result);
-      renderSteps(result.steps);
+      var systemText = input.value
+      var parsed = parse(systemText)
+      var result = solve(parsed.M, parsed.vars)
+      renderAnswer(result)
+      renderSteps(result, parsed, systemText)
+      revealSolution()
     } catch (err) {
-      showError(err);
+      showError(err)
     }
   }
 
-  // Scan a photo into the textbox. It never solves, so the user can fix OCR mistakes first.
+  // ---------- 8. Scan flow ----------
   async function handleFileChosen(event) {
-    var file = event.target.files[0];
-    if (!file) return;
+    var file = event.target.files && event.target.files[0]
+    if (!file) return
 
-    errorBox.textContent = '';
-    scanBtn.disabled = true;
-    scanBtn.textContent = 'Reading image...';
+    errorBox.textContent = ''
+
+    if (typeof scanImage !== 'function') {
+      errorBox.textContent = 'Scanning is unavailable. Check your connection and reload the page.'
+      fileInput.value = ''
+      return
+    }
+
+    scanBtn.disabled = true
+    if (scanLabel) scanLabel.textContent = 'Reading image...'
 
     try {
-      input.value = await scanImage(file);
+      var text = await scanImage(file)
+      // The text stays editable; scanning never solves automatically.
+      input.value = text
+      updateCharCount()
     } catch (err) {
-      showError(err);
+      showError(err)
     } finally {
-      scanBtn.disabled = false;
-      scanBtn.textContent = 'Scan';
-      fileInput.value = '';   // lets the same photo be chosen again
+      scanBtn.disabled = false
+      if (scanLabel) scanLabel.textContent = 'Scan'
+      // Let the same photo be chosen again.
+      fileInput.value = ''
     }
   }
 
+  // ---------- 9. Wire everything up ----------
   EXAMPLES.forEach(function (example) {
-    var chip = document.createElement('button');
-    chip.type = 'button';
-    chip.textContent = example.label;
-    chip.title = example.system;
+    var chip = document.createElement('button')
+    chip.type = 'button'
+    chip.textContent = example.label
+    chip.title = example.system
     chip.addEventListener('click', function () {
-      input.value = example.system;
-      solveFlow();
-    });
-    examples.appendChild(chip);
-  });
+      input.value = example.system
+      updateCharCount()
+      solveFlow()
+    })
+    examples.appendChild(chip)
+  })
 
-  solveBtn.addEventListener('click', solveFlow);
-  scanBtn.addEventListener('click', function () { fileInput.click(); });
-  fileInput.addEventListener('change', handleFileChosen);
-});
+  input.addEventListener('input', updateCharCount)
+  solveBtn.addEventListener('click', solveFlow)
+  scanBtn.addEventListener('click', function () {
+    fileInput.click()
+  })
+  fileInput.addEventListener('change', handleFileChosen)
+  updateCharCount()
+})
+
 ```
 
 ## www/js/fraction.js
@@ -523,6 +1713,78 @@ function str(a) {
 }
 
 if (typeof module !== 'undefined') module.exports = { F, add, sub, mul, div, neg, abs, isZ, isOne, str };  // for the Node tests
+```
+
+## www/js/intro.js
+```js
+/* ============================================================
+   FILE:   www/js/intro.js
+   Purpose: Drive the one-time opening overlay and reveal the
+            existing application. Presentation only — it never
+            touches parse/solve/scan or any calculator state.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var overlay = document.getElementById('intro');
+  if (!overlay) return;
+
+  var SEEN_KEY = 'linearsolve.intro.seen';
+  var REVEAL_AT_MS = 4100; // brief hold after the last beat, then the dissolve
+  var DISSOLVE_MS = 550;   // ~4.65s end to end
+
+  var seen = false;
+  try { seen = sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) { /* storage may be unavailable */ }
+
+  var reduced = !!(window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  var finished = false;
+  var revealTimer = null;
+
+  function markSeen() {
+    try { sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* ignore */ }
+  }
+
+  function removeOverlay() {
+    overlay.classList.add('intro--gone');
+    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+  }
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    if (revealTimer) clearTimeout(revealTimer);
+    window.removeEventListener('pointerdown', onSkip, true);
+    window.removeEventListener('keydown', onKeyDown, true);
+
+    document.body.classList.remove('intro-active');
+    document.body.classList.add('intro-done');
+    overlay.classList.add('intro--leaving');
+    markSeen();
+    setTimeout(removeOverlay, DISSOLVE_MS);
+  }
+
+  function onSkip() { finish(); }
+  function onKeyDown(event) {
+    if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') finish();
+  }
+
+  // Reduced motion, or a repeat visit in the same tab: no intro, no waiting.
+  if (reduced || seen) {
+    document.body.classList.remove('intro-active');
+    document.body.classList.add('intro-done');
+    removeOverlay();
+    markSeen();
+    return;
+  }
+
+  document.body.classList.add('intro-active');
+  revealTimer = setTimeout(finish, REVEAL_AT_MS);
+  window.addEventListener('pointerdown', onSkip, true);
+  window.addEventListener('keydown', onKeyDown, true);
+})();
+
 ```
 
 ## www/js/ocr.js
