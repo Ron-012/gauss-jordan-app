@@ -613,24 +613,6 @@ h1, h2, h3, p { margin: 0; }
 
 .panel-body { padding: 20px; }
 
-/* Scan button lives in the input panel header. */
-.scan-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  font: 600 .85rem var(--sans);
-  color: #fff;
-  background: rgba(255, 255, 255, .14);
-  border: 1px solid rgba(255, 255, 255, .42);
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background .18s ease, transform .18s ease;
-}
-.scan-button svg { width: 16px; height: 16px; }
-.scan-button:hover { background: rgba(255, 255, 255, .25); transform: translateY(-1px); }
-.scan-button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
-
 /* ---------- 5. Equation input ---------- */
 .input-wrap {
   position: relative;
@@ -1153,14 +1135,6 @@ h1, h2, h3, p { margin: 0; }
             <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
           </svg>
           <h2 id="input-heading">Enter Your Equations</h2>
-          <button id="scanBtn" class="scan-button" type="button" title="Scan equations from a photo">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 8h3l1.5-2h9L18 8h3v11H3z"></path>
-              <circle cx="12" cy="13" r="3.2"></circle>
-            </svg>
-            <span class="scan-label">Scan</span>
-          </button>
-          <input type="file" id="fileInput" accept="image/*" capture="environment" hidden>
         </div>
 
         <div class="panel-body">
@@ -1173,7 +1147,7 @@ h1, h2, h3, p { margin: 0; }
 
           <div id="error" role="alert"></div>
 
-          <div class="keypad" role="group" aria-label="Equation keypad">
+                   <div class="keypad" role="group" aria-label="Equation keypad">
             <button type="button" class="key" data-insert="1">1</button>
             <button type="button" class="key" data-insert="2">2</button>
             <button type="button" class="key" data-insert="3">3</button>
@@ -1183,13 +1157,8 @@ h1, h2, h3, p { margin: 0; }
             <button type="button" class="key" data-insert="4">4</button>
             <button type="button" class="key" data-insert="5">5</button>
             <button type="button" class="key" data-insert="6">6</button>
-            <button type="button" class="key key--fn" data-action="backspace" aria-label="Backspace">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L2 12z"></path>
-                <path d="m12 9 5 6M17 9l-5 6"></path>
-              </svg>
-            </button>
-            <button type="button" class="key key--clear" data-action="clear">AC</button>
+            <button type="button" class="key key--op" data-insert="/" aria-label="Fraction slash">/</button>
+            <button type="button" class="key key--op" data-insert="." aria-label="Decimal point">.</button>
 
             <button type="button" class="key" data-insert="7">7</button>
             <button type="button" class="key" data-insert="8">8</button>
@@ -1202,6 +1171,14 @@ h1, h2, h3, p { margin: 0; }
             <button type="button" class="key key--fn" data-insert=" ">Space</button>
             <button type="button" class="key key--op" data-insert="z">z</button>
             <button type="button" class="key key--fn" data-action="enter" aria-label="New line">&#8629;</button>
+
+            <button type="button" class="key key--fn" data-action="backspace" aria-label="Backspace">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L2 12z"></path>
+                <path d="m12 9 5 6M17 9l-5 6"></path>
+              </svg>
+            </button>
+            <button type="button" class="key key--clear" data-action="clear">AC</button>
           </div>
 
           <button id="solveBtn" class="solve-button" type="button">
@@ -1240,11 +1217,9 @@ h1, h2, h3, p { margin: 0; }
     </main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="js/fraction.js"></script>
   <script src="js/parser.js"></script>
   <script src="js/solver.js"></script>
-  <script src="js/ocr.js"></script>
   <script src="js/app.js"></script>
   <script src="js/intro.js"></script>
 </body>
@@ -1263,7 +1238,6 @@ h1, h2, h3, p { margin: 0; }
    USES (README section 5, do not change these)
    parse(text)       -> { vars, M }                   (parser.js)
    solve(M, vars)    -> { steps, status, sol, free, M } (solver.js)
-   scanImage(file)   -> Promise<string>               (ocr.js)
    str(fraction)     -> display string                (fraction.js)
    ============================================================ */
 
@@ -1271,8 +1245,6 @@ document.addEventListener('DOMContentLoaded', function () {
   // ---------- 1. Find the page elements ----------
   var input = document.getElementById('input')
   var solveBtn = document.getElementById('solveBtn')
-  var scanBtn = document.getElementById('scanBtn')
-  var fileInput = document.getElementById('fileInput')
   var examples = document.getElementById('examples')
   var errorBox = document.getElementById('error')
   var answer = document.getElementById('answer')
@@ -1283,8 +1255,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var missing = []
   if (!input) missing.push('input')
   if (!solveBtn) missing.push('solveBtn')
-  if (!scanBtn) missing.push('scanBtn')
-  if (!fileInput) missing.push('fileInput')
   if (!examples) missing.push('examples')
   if (!errorBox) missing.push('error')
   if (!answer) missing.push('answer')
@@ -1304,7 +1274,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   var MAX_LEN = 200
-  var scanLabel = scanBtn.querySelector('.scan-label')
 
   // Four of the seven systems from README section 8. Each shows a different
   // kind of result: a 3x3 system, a 2x2 system, no solution, and free variables.
@@ -1606,38 +1575,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // ---------- 8. Scan flow ----------
-  async function handleFileChosen(event) {
-    var file = event.target.files && event.target.files[0]
-    if (!file) return
-
-    errorBox.textContent = ''
-
-    if (typeof scanImage !== 'function') {
-      errorBox.textContent = 'Scanning is unavailable. Check your connection and reload the page.'
-      fileInput.value = ''
-      return
-    }
-
-    scanBtn.disabled = true
-    if (scanLabel) scanLabel.textContent = 'Reading image...'
-
-    try {
-      var text = await scanImage(file)
-      // The text stays editable; scanning never solves automatically.
-      input.value = text
-      updateCharCount()
-    } catch (err) {
-      showError(err)
-    } finally {
-      scanBtn.disabled = false
-      if (scanLabel) scanLabel.textContent = 'Scan'
-      // Let the same photo be chosen again.
-      fileInput.value = ''
-    }
-  }
-
-  // ---------- 9. Wire everything up ----------
+  // ---------- 8. Wire everything up ----------
   EXAMPLES.forEach(function (example) {
     var chip = document.createElement('button')
     chip.type = 'button'
@@ -1653,13 +1591,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   input.addEventListener('input', updateCharCount)
   solveBtn.addEventListener('click', solveFlow)
-  scanBtn.addEventListener('click', function () {
-    fileInput.click()
-  })
-  fileInput.addEventListener('change', handleFileChosen)
   updateCharCount()
 })
-
 ```
 
 ## www/js/fraction.js
@@ -1785,56 +1718,6 @@ if (typeof module !== 'undefined') module.exports = { F, add, sub, mul, div, neg
   window.addEventListener('keydown', onKeyDown, true);
 })();
 
-```
-
-## www/js/ocr.js
-```js
-// Reads a photo of printed equations and returns text for the user to review and edit.
-// It never solves anything.
-//
-// scanImage(file) -> Promise<string>   rejects with a readable Error on failure
-// clean(rawText)  -> string            normalizes OCR output
-// Needs the global "Tesseract" (loaded from a CDN in index.html).
-
-// Fix symbols OCR commonly gets wrong, drop stray characters, keep only lines with "=".
-function clean(rawText) {
-  return rawText
-    .replace(/×/g, '*')
-    .replace(/[−–—‒]/g, '-')
-    .replace(/[＝≡]/g, '=')
-    .replace(/[^A-Za-z0-9 +\-*/.;=\r\n]/g, '')
-    .split(/\r?\n/)
-    .map(function (line) { return line.trim(); })
-    .filter(function (line) { return line.indexOf('=') !== -1; })
-    .join('\n');
-}
-
-async function scanImage(file) {
-  if (!file) {
-    throw new Error('No image selected. Choose a photo of your equations.');
-  }
-  if (file.type.indexOf('image/') !== 0) {
-    throw new Error('That file is not an image. Choose a photo or screenshot of your equations.');
-  }
-  if (typeof Tesseract === 'undefined') {
-    throw new Error('Scanning needs an internet connection the first time.');
-  }
-
-  var result;
-  try {
-    result = await Tesseract.recognize(file, 'eng');
-  } catch (err) {
-    throw new Error('Could not read the image. Try a clearer, well-lit photo.');
-  }
-
-  var cleaned = clean(result.data.text || '');
-  if (cleaned === '') {
-    throw new Error('No equations found. Try a clearer photo or type them in.');
-  }
-  return cleaned;
-}
-
-if (typeof module !== 'undefined') module.exports = { clean, scanImage };  // for the Node tests
 ```
 
 ## www/js/parser.js
