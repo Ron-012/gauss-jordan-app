@@ -12,6 +12,7 @@ var FR = typeof module !== 'undefined' ? require('./fraction.js') : window;
 function decimalToFraction(s) {
   var dot = s.indexOf('.');
   if (dot === -1) return FR.F(BigInt(s));
+  // Count digits after the decimal point and divide by 10^places (e.g. 0.25 -> 25/100 -> 1/4).
   var places = s.length - dot - 1;
   return FR.F(BigInt(s.replace('.', '')), 10n ** BigInt(places));
 }
@@ -22,8 +23,10 @@ var NUMBER_AT_START = /^(\d+\.?\d*|\.\d+)/;
 // Parses one side of an equation into { coefs: { letter: Fraction }, c: Fraction }.
 // k is the equation number, used in error messages.
 function parseSide(s, k) {
+  // coefs maps each variable letter to its summed fraction; c holds the plain constant sum.
   var coefs = {};
   var c = FR.F(0n);
+  // Current character index while scanning the expression from left to right.
   var i = 0;
 
   while (i < s.length) {
@@ -43,6 +46,7 @@ function parseSide(s, k) {
     if (m) {
       val = decimalToFraction(m[1]);
       i += m[1].length;
+      // If followed by "/", parse the denominator and divide to form an exact fraction.
       if (s[i] === '/') {
         i++;
         var m2 = NUMBER_AT_START.exec(s.slice(i));
@@ -95,8 +99,10 @@ function parseSide(s, k) {
     }
 
     // 6. Record the term.
+    // A variable written without a number (like x or -y) has an implied coefficient of 1.
     var term = val === null ? FR.F(1n) : val;
     if (negative) term = FR.neg(term);
+    // Add plain numbers to the constant total, or combine like variable terms.
     if (letter === null) {
       c = FR.add(c, term);
     } else {
@@ -107,22 +113,27 @@ function parseSide(s, k) {
   return { coefs: coefs, c: c };
 }
 
+// Validates the full equation system and builds the sorted variable list and matrix.
 function parse(text) {
   if (typeof text !== 'string') throw new Error('Please type a system of equations.');
 
   // Accept the minus and times signs the app displays.
   var normalized = text.replace(/\u2212/g, '-').replace(/\u00D7/g, '*');
 
+  // Split input into individual equations on newlines or semicolons, ignoring blank lines.
   var lines = normalized.split(/[\r\n;]+/)
     .map(function (l) { return l.trim(); })
     .filter(function (l) { return l.length > 0; });
   if (lines.length === 0) throw new Error('Please type at least one equation.');
 
+  // parsed stores each equation's normalized terms; letters tracks all variables seen.
   var parsed = [];
   var letters = {};
 
   for (var e = 0; e < lines.length; e++) {
+    // 1-based equation number shown to the user in validation messages.
     var k = e + 1;
+    // Strip all spaces so terms like "2 x + y" parse cleanly.
     var eq = lines[e].replace(/\s+/g, '');
 
     if (/[()\[\]{}]/.test(eq)) {
@@ -130,6 +141,7 @@ function parse(text) {
                       '(write 2x + 2y instead of 2(x + y)).');
     }
 
+    // Every equation must have a left-hand side and a right-hand side around one "=".
     var parts = eq.split('=');
     if (parts.length !== 2) {
       throw new Error('Equation ' + k + ' needs exactly one \u201C=\u201D sign.');
@@ -153,6 +165,7 @@ function parse(text) {
     parsed.push({ coefs: coefs, c: FR.sub(right.c, left.c) });
   }
 
+  // Sort variable names alphabetically so matrix columns follow a predictable order.
   var vars = Object.keys(letters).sort();
   if (vars.length === 0) {
     throw new Error('No variables found. Write equations like \u201C2x + y = 8\u201D.');
