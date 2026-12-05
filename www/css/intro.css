@@ -22,6 +22,7 @@
   opacity: 1;
   transition: opacity .55s ease;
 }
+/* Fade out and remove the overlay after intro.js finishes or the user skips. */
 .intro--leaving { opacity: 0; }
 .intro--gone { display: none !important; }
 
@@ -125,6 +126,7 @@
   padding: 3px 2px;
   opacity: 0;
 }
+/* Stagger each cell's entrance in the starting matrix before fading it out. */
 .intro-matrix--before {
   animation: introFadeAway .55s ease 2.32s forwards;
 }
@@ -138,6 +140,7 @@
 .intro-matrix--before span:nth-child(5) { animation-delay: 1.41s; }
 .intro-matrix--before span:nth-child(6) { animation-delay: 1.51s; }
 
+/* Reveal the reduced RREF matrix in place of the starting matrix. */
 .intro-matrix--after {
   opacity: 0;
   animation: introMatrixShow .45s ease 2.42s forwards;
@@ -151,6 +154,7 @@
 .intro-matrix--after span:nth-child(4) { animation-delay: 2.83s; }
 .intro-matrix--after span:nth-child(5) { animation-delay: 2.93s; }
 .intro-matrix--after span:nth-child(6) { animation-delay: 3.03s; }
+/* Highlight the leading 1 pivots in the final intro matrix. */
 .intro-matrix--after .intro-pivot {
   background: rgba(37, 99, 235, .12);
   box-shadow: inset 0 0 0 1px rgba(37, 99, 235, .22);

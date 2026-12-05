@@ -12,6 +12,7 @@
 
 document.addEventListener('DOMContentLoaded', function () {
   // ---------- 1. Find the page elements ----------
+  // Cache DOM references used for input, controls, errors, and output rendering.
   var input = document.getElementById('input')
   var solveBtn = document.getElementById('solveBtn')
   var examples = document.getElementById('examples')
@@ -21,6 +22,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var charCount = document.getElementById('charCount')
   var keypad = document.querySelector('.keypad')
 
+  // Stop initialization early if any required HTML element is missing.
   var missing = []
   if (!input) missing.push('input')
   if (!solveBtn) missing.push('solveBtn')
@@ -42,6 +44,7 @@ document.addEventListener('DOMContentLoaded', function () {
     input.removeAttribute('readonly')
   }
 
+  // Maximum allowed characters in the equation textarea (matches HTML maxlength).
   var MAX_LEN = 200
 
   // Four of the seven systems from README section 8. Each shows a different
@@ -66,16 +69,19 @@ document.addEventListener('DOMContentLoaded', function () {
   ]
 
   // ---------- 2. Small helpers ----------
+  // Wipe previous error messages, final answer, and step cards before solving again.
   function clearResults() {
     errorBox.textContent = ''
     answer.textContent = ''
     steps.textContent = ''
   }
 
+  // Display validation or runtime errors inside the alert banner.
   function showError(err) {
     errorBox.textContent = err && err.message ? err.message : 'Something went wrong. Please try again.'
   }
 
+  // Keep the "X / 200" character counter synchronized with the textarea contents.
   function updateCharCount() {
     if (charCount) charCount.textContent = input.value.length + ' / ' + MAX_LEN
   }
@@ -109,10 +115,12 @@ document.addEventListener('DOMContentLoaded', function () {
     var end = input.selectionEnd
     if (start === null || end === null) start = end = input.value.length
 
+    // Calculate remaining space, counting characters currently selected for replacement.
     var room = MAX_LEN - input.value.length + (end - start)
     if (room <= 0) return
     text = text.slice(0, room)
 
+    // Splice the new text in and place the cursor right after what was inserted.
     input.value = input.value.slice(0, start) + text + input.value.slice(end)
     var caret = start + text.length
     input.setSelectionRange(caret, caret)
@@ -120,6 +128,7 @@ document.addEventListener('DOMContentLoaded', function () {
     updateCharCount()
   }
 
+  // Delete the selected text, or the single character immediately before the cursor.
   function backspace() {
     var start = input.selectionStart
     var end = input.selectionEnd
@@ -135,16 +144,19 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ---------- 3. Keypad: digits, variables, operators, edit keys ----------
+  // Use a single delegated click listener on the keypad container for all buttons.
   if (keypad) {
     keypad.addEventListener('click', function (event) {
       var button = event.target.closest('button')
       if (!button) return
 
+      // Buttons with data-insert append their character/symbol directly at the cursor.
       if (button.hasAttribute('data-insert')) {
         insertText(button.getAttribute('data-insert'))
         return
       }
 
+      // Function keys use data-action for editing commands (backspace, AC, newline).
       var action = button.getAttribute('data-action')
       if (action === 'backspace') backspace()
       else if (action === 'clear') {
@@ -156,6 +168,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ---------- 4. Final answer ----------
+  // Build and display the summary banner with variable values and solution status badge.
   function renderAnswer(result) {
     var bar = document.createElement('div')
     bar.className = 'final-bar'
@@ -198,6 +211,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ---------- 5. One matrix as a table ----------
+  // Render a 2D array of fraction objects as an HTML table, highlighting the pivot cell if present.
   function buildMatrixTable(matrix, vars, pivot) {
     var wrap = document.createElement('div')
     wrap.className = 'matrix-wrap step-matrix'
@@ -229,6 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ---------- 6. Step cards ----------
+  // Create a numbered card container with a step title, optional explanation, and style variant.
   function makeStepCard(number, title, whyText, variant) {
     var card = document.createElement('div')
     card.className = 'step-card'
@@ -287,6 +302,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return built.card
   }
 
+  // Render all solution steps into a DocumentFragment so the DOM updates in one batch.
   function renderSteps(result, parsed, systemText) {
     var fragment = document.createDocumentFragment()
     var number = 1
@@ -323,10 +339,12 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ---------- 7. Solve flow ----------
+  // Parse user input, run Gauss-Jordan elimination, and render the answer or show any error.
   function solveFlow() {
     clearResults()
     updateCharCount()
 
+    // Guard against missing global functions if scripts failed to load.
     if (typeof parse !== 'function' || typeof solve !== 'function' || typeof str !== 'function') {
       errorBox.textContent = 'The solver scripts did not load. Reload the page and try again.'
       return
@@ -345,6 +363,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ---------- 8. Wire everything up ----------
+  // Generate clickable preset buttons that load an example system and solve it immediately.
   EXAMPLES.forEach(function (example) {
     var chip = document.createElement('button')
     chip.type = 'button'
@@ -358,6 +377,7 @@ document.addEventListener('DOMContentLoaded', function () {
     examples.appendChild(chip)
   })
 
+  // Listen for direct keyboard typing and Solve button clicks, then initialize counter.
   input.addEventListener('input', updateCharCount)
   solveBtn.addEventListener('click', solveFlow)
   updateCharCount()

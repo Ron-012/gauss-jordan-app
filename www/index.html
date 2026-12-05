@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Page metadata, mobile viewport settings, and stylesheets -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#123bb5">
@@ -8,6 +9,7 @@
   <title>Linear Equations Solver — LinearSolve</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/intro.css">
+  <!-- Hide the intro overlay immediately if JavaScript is disabled -->
   <noscript><style>.intro { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -32,6 +34,7 @@
       </div>
 
       <div class="intro-matrix-stage">
+        <!-- Animated sample transformation from an augmented matrix to RREF -->
         <div class="intro-matrix intro-matrix--before">
           <span>2</span><span>1</span><span>8</span>
           <span>1</span><span>&minus;1</span><span>1</span>
@@ -132,15 +135,19 @@
         </div>
 
         <div class="panel-body">
+          <!-- Equation textarea (readonly on touch devices so the on-screen keypad is used) and character counter -->
           <div class="input-wrap">
             <textarea id="input" rows="5" maxlength="200" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="2x + y = 8&#10;x - y = 1" aria-label="Equations, one per line" readonly></textarea>
             <span id="charCount" class="char-count" aria-live="polite">0 / 200</span>
           </div>
 
+          <!-- Preset example buttons populated dynamically by app.js -->
           <div id="examples" class="examples" aria-label="Example systems"></div>
 
+          <!-- Validation and runtime error message banner -->
           <div id="error" role="alert"></div>
 
+          <!-- On-screen math keypad: data-insert keys add text, data-action keys run edit commands -->
                    <div class="keypad" role="group" aria-label="Equation keypad">
             <button type="button" class="key" data-insert="1">1</button>
             <button type="button" class="key" data-insert="2">2</button>
@@ -175,6 +182,7 @@
             <button type="button" class="key key--clear" data-action="clear">AC</button>
           </div>
 
+          <!-- Triggers parsing, Gauss-Jordan solving, and step rendering -->
           <button id="solveBtn" class="solve-button" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="4" y="2" width="16" height="20" rx="3"></rect>
@@ -202,15 +210,18 @@
         </div>
 
         <div class="panel-body solution-body">
+          <!-- Step-by-step row operations rendered here after solving -->
           <div id="steps" class="steps" aria-live="polite">
             <p class="empty-state">Enter your equations and press <strong>Solve System</strong> to watch each Gauss&ndash;Jordan transformation, step by step.</p>
           </div>
+          <!-- Final variable values and solution status summary -->
           <div id="answer" class="answer" aria-live="polite"></div>
         </div>
       </section>
     </main>
   </div>
 
+  <!-- Load scripts in dependency order: fractions -> parser -> solver -> UI -> intro -->
   <script src="js/fraction.js"></script>
   <script src="js/parser.js"></script>
   <script src="js/solver.js"></script>

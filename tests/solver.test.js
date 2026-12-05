@@ -6,9 +6,11 @@ var solve = require('../www/js/solver.js').solve;
 var str = require('../www/js/fraction.js').str;
 var clean = require('../www/js/ocr.js').clean;
 
+// Expected output formatting constants used when checking solver results.
 var MINUS = '\u2212';
 var D = ' is free (any value)';
 
+// Valid equation systems covering unique, inconsistent, infinite, fractional, and decimal cases.
 var CASES = [
   { name: '1  3x3 unique', input: '2x + y - z = 8\n-3x - y + 2z = -11\n-2x + y + 2z = -3',
     status: 'one', sol: ['x = 2', 'y = 3', 'z = -1'], free: [] },
@@ -32,15 +34,19 @@ var CASES = [
     status: 'one', sol: ['x = 2', 'y = 1'], free: [] },
 ];
 
+// Invalid equation strings that parse() must reject with a readable Error.
 var BAD_INPUT = ['x + y', 'x + y =', '2(x + y) = 6', 'x/2 = 1', '3 = 3', ''];
 
+// Running pass/fail counters for the final exit summary.
 var passed = 0;
 var failed = 0;
 
+// Formats a fraction matrix as a single comparable string to detect unintended mutations.
 function show(M) {
   return M.map(function (row) { return row.map(str).join(' '); }).join(' | ');
 }
 
+// Records and prints whether an individual test case passed or failed.
 function check(name, problems) {
   if (problems.length === 0) {
     passed++;
@@ -53,6 +59,7 @@ function check(name, problems) {
 
 function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 
+// Verify parsing, Gauss-Jordan solving, immutability of input M, and initial step pivot.
 CASES.forEach(function (t) {
   var problems = [];
   try {
@@ -72,6 +79,7 @@ CASES.forEach(function (t) {
   check(t.name, problems);
 });
 
+// Verify that malformed equations throw an Error with a non-empty message.
 BAD_INPUT.forEach(function (text) {
   var threw = false;
   try { parse(text); } catch (e) { threw = e instanceof Error && e.message.length > 0; }

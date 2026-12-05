@@ -7,6 +7,7 @@
    ============================================================ */
 
 /* ---------- 1. Design tokens ---------- */
+/* Shared color palette, highlight colors, and font stacks used across the app. */
 :root {
   --blue-950: #071d63;
   --blue-900: #0b2b8f;
@@ -334,9 +335,11 @@ h1, h2, h3, p { margin: 0; }
   border-left: 5px solid var(--danger-ink);
   border-radius: 10px;
 }
+/* Hide the error banner automatically when no error message is inside it. */
 #error:empty { display: none; }
 
 /* ---------- 6. Keypad ---------- */
+/* Five-column grid matching the 5-keys-per-row calculator keypad layout. */
 .keypad {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -443,6 +446,7 @@ h1, h2, h3, p { margin: 0; }
   border-color: var(--line-strong);
   box-shadow: 0 10px 24px rgba(18, 59, 181, .10);
 }
+/* Distinct visual variants for row-operation cards and the final RREF result card. */
 .step-card--operation { background: linear-gradient(180deg, #fff 0%, #f4f9ff 100%); }
 .step-card--result {
   background: linear-gradient(110deg, #eef5ff, #f8fbff);
@@ -524,6 +528,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* Matrices. */
 .matrix-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* Left and right borders form square brackets around each augmented matrix. */
 .matrix {
   margin: 0 auto;
   border-collapse: separate;
@@ -543,10 +548,12 @@ h1, h2, h3, p { margin: 0; }
   transition: background .15s ease;
 }
 .matrix tbody tr:hover td { background: #f3f8ff; }
+/* Vertical divider separating the variable coefficients from the constants column. */
 .matrix td:last-child {
   border-left: 2px solid var(--blue-800);
   padding-left: 18px;
 }
+/* Yellow highlight marking the active pivot element during a row operation. */
 .matrix td.pivot {
   background: var(--highlight);
   color: var(--highlight-ink);
@@ -596,6 +603,7 @@ h1, h2, h3, p { margin: 0; }
   color: var(--blue-950);
 }
 .final-var { white-space: nowrap; }
+/* Insert ", " between adjacent variable solutions without trailing commas. */
 .final-var + .final-var::before { content: ", "; font-style: normal; color: var(--blue-800); }
 .final-status {
   padding: 6px 12px;
@@ -640,6 +648,7 @@ h1, h2, h3, p { margin: 0; }
   .final-icon svg { width: 21px; height: 21px; }
 }
 
+/* Accessibility: disable transitions and animations for users who prefer reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition: none !important;
